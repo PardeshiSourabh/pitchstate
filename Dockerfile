@@ -14,7 +14,9 @@ USER app
 
 FROM base AS gpu
 COPY requirements-gpu.txt .
-RUN pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132 && pip install -r requirements-gpu.txt
+# The graphics libraries are about 3 GB. Finished downloads stay in a build cache, so a dropped connection costs little.
+RUN --mount=type=cache,target=/root/.cache/pip pip install --cache-dir /root/.cache/pip --timeout 120 --retries 10 torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
+RUN --mount=type=cache,target=/root/.cache/pip pip install --cache-dir /root/.cache/pip --timeout 120 --retries 10 -r requirements-gpu.txt
 COPY pitchstate pitchstate
 COPY services services
 USER app
