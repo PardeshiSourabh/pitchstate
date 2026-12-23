@@ -51,8 +51,8 @@ export function Live({ wanted }: { wanted: string | null }) {
       <canvas ref={camera} className="camera" style={{ aspectRatio: info ? undefined : "5.8" }} aria-label="Camera picture with every tracked player outlined" />
       <div className="columns">
         <section>
-          <canvas ref={pitch} className="pitch" onClick={click} aria-label="Pitch seen from above. Click a player to follow him." />
-          <p className="key"><span><i className="dot home" /> Home</span><span><i className="dot away" /> Away</span><span><i className="dot ring" /> Hidden, position estimated</span><span><i className="wedge" /> Where his body faces</span><span><i className="bar" /> Nearest pressure</span></p>
+          <canvas ref={pitch} className="pitch" onClick={click} aria-label="Pitch seen from above. Click a player to follow them." />
+          <p className="key"><span><i className="dot home" /> Home</span><span><i className="dot away" /> Away</span><span><i className="dot ring" /> Hidden, position estimated</span><span><i className="wedge" /> Where the body faces</span><span><i className="bar" /> Nearest pressure</span></p>
           <p className="actions"><button onClick={() => setPick(null)} disabled={!pick}>Follow the Ball</button><button onClick={() => setTable(!table)}>{table ? "Hide the Table" : "Show as a Table"}</button></p>
         </section>
         <section className="panel" aria-live="off">
@@ -61,9 +61,9 @@ export function Live({ wanted }: { wanted: string | null }) {
             <div><dt>Position</dt><dd>{me ? how(me.position) : "Not known"}</dd></div>
             <div><dt>Moving</dt><dd>{me ? (me.speed < 0.7 ? "Standing" : `${(me.speed * 3.6).toFixed(0)} km/h`) : "Not known"}</dd></div>
             <div><dt>Body faces</dt><dd>{me?.facing != null ? `${compass(me.facing)[0].toUpperCase()}${compass(me.facing).slice(1)}, ${pct(me.facing_known.confidence)} sure` : "Not known"}</dd></div>
-            <div><dt>Pressure</dt><dd>{ps?.by && ps.seconds !== null ? (ps.seconds > 3 ? "None within 3 seconds" : `${who(ps.by)} in ${ps.seconds.toFixed(1)} s${ps.side ? `, from ${ps.side === "front" ? "the front" : ps.side === "behind" ? "behind" : `his ${ps.side}`}` : ""}`) : "Not known"}</dd></div>
+            <div><dt>Pressure</dt><dd>{ps?.by && ps.seconds !== null ? (ps.seconds > 3 ? "None within 3 seconds" : `${who(ps.by)} in ${ps.seconds.toFixed(1)} s${ps.side ? `, from ${ps.side === "front" ? "the front" : ps.side === "behind" ? "behind" : `their ${ps.side}`}` : ""}`) : "Not known"}</dd></div>
           </dl>
-          <h3>{me && state?.ball.controlled_by === me.id ? "What He Does Next" : "If the Ball Reached Him Now"}</h3>
+          <h3>{me && state?.ball.controlled_by === me.id ? "What Happens Next" : "If the Ball Came Now"}</h3>
           <ul className="bars">{PLAYS.map(([k, label]) => { const v = me?.next_play?.[k] ?? 0; return <li key={k} title={`${label}: ${pct(v)}`}><span>{label}</span><b><i style={{ width: `${v * 100}%`, background: me?.team === "away" ? "var(--away)" : "var(--home)" }} /></b><span className="num">{pct(v)}</span></li>; })}</ul>
           <h3>Likeliest Receivers</h3>
           <ul className="bars">{[0, 1, 2].map((i) => { const r = receivers[i]; return <li key={i}><span>{r ? who(r[0]) : "\u00a0"}</span><b><i style={{ width: `${(r?.[1] ?? 0) * 100}%`, background: me?.team === "away" ? "var(--away)" : "var(--home)" }} /></b><span className="num">{r ? pct(r[1]) : "\u00a0"}</span></li>; })}</ul>

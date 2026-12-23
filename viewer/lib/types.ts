@@ -21,7 +21,7 @@ export const pct = (v: number) => `${Math.round(v * 100)}%`;
 export function sentence(e: MatchEvent): string {
   const p = who(e.player);
   if (e.kind === "pass") {
-    const how = [e.one_touch ? "one-touch" : "", e.header ? "headed" : "", e.high ? "high" : "", e.long ? "long" : ""].filter(Boolean).join(", ");
+    const how = [e.one_touch ? "one-touch" : "", e.header ? "headed" : "", e.high ? "high" : "", e.long ? "long" : ""].filter(Boolean).slice(0, 2).join(", ");
     const way = e.way === "back" ? "back" : e.way ?? "";
     return e.complete ? `${p} played a ${how ? how + " " : ""}pass ${way} to ${who(e.to)}` : `${p}'s ${how ? how + " " : ""}pass ${way} did not reach a teammate`;
   }

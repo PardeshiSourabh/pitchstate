@@ -23,8 +23,8 @@ class Player(BaseModel):
     position: How; identity: How
     facing: float | None = Field(description="Body direction in degrees: 0 along +x, 90 towards the camera"); facing_known: How
     pressure: Pressure
-    next_play: dict[str, float] | None = Field(None, description="If he had the ball now: chance of each play"); next_receiver: dict[str, float] | None = Field(None, description="If he passed now: chance of each teammate receiving"); quick: float | None = Field(None, description="Chance he would release it within 0.8 s")
-    box: list[float] | None = Field(None, description="Where he is in the video, pixels: left, top, right, bottom")
+    next_play: dict[str, float] | None = Field(None, description="If the player had the ball now: chance of each play"); next_receiver: dict[str, float] | None = Field(None, description="If the player passed now: chance of each teammate receiving"); quick: float | None = Field(None, description="Chance the player would release it within 0.8 s")
+    box: list[float] | None = Field(None, description="Where the player is in the video, pixels: left, top, right, bottom")
 class Ball(BaseModel):
     x: float | None; y: float | None; height: float | None = Field(description="Metres above the ground, estimated from the shape of its flight"); speed: float | None; in_air: float | None = Field(description="Chance that it is off the ground"); known: How; controlled_by: str | None; pixel: list[float] | None = None
 class Option(BaseModel):

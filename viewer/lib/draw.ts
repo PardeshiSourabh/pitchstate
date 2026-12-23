@@ -13,7 +13,7 @@ export function drawPitch(c: HTMLCanvasElement, s: State, chosen: string | null)
   const box = (x: number, y: number, a: number, b: number) => { const [u, v] = P(x, y); g.strokeRect(u, v, a * k, b * k); };
   box(-52.5, -34, 105, 68); box(-52.5, -20.16, 16.5, 40.32); box(36, -20.16, 16.5, 40.32); box(-52.5, -9.16, 5.5, 18.32); box(47, -9.16, 5.5, 18.32); box(-54.5, -3.66, 2, 7.32); box(52.5, -3.66, 2, 7.32);
   g.beginPath(); g.moveTo(...P(0, -34)); g.lineTo(...P(0, 34)); g.stroke(); g.beginPath(); g.arc(...P(0, 0), 9.15 * k, 0, 7); g.stroke();
-  const me = s.players.find((p) => p.id === chosen), r = Math.max(5, 1.05 * k);
+  const me = s.players.find((p) => p.id === chosen), r = Math.max(5, 1.35 * k);
   if (me && s.ball.controlled_by === me.id)
     for (const o of s.options) {
       const t = s.players.find((p) => p.id === o.to); if (!t) continue;

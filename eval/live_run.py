@@ -33,6 +33,6 @@ while True:
     if end or (t0 and now - t0 > secs): break
     if t0 is None and now - (globals().setdefault("T0", now)) > 150: print("nothing arrived"); break
 time.sleep(3); [p.send_signal(signal.SIGTERM) for p in procs.values()]; [p.wait(20) for p in procs.values()]
-D, W, T = np.array(D), np.array(W), np.array(T); info = np.array(info); own = D + .6                       # answers describe the moment 0.6 s before the newest frame
+D, W, T = np.array(D), np.array(W), np.array(T); info = np.array(info); own = D                            # counted from the arrival of the moment described, not of the newest frame
 r = dict(match=m, seconds=float(W[-1] - W[0]), updates=len(T), expected=int(T[-1] - T[0] + 1), per_second=round(len(T) / (W[-1] - W[0]), 2), missing=int(T[-1] - T[0] + 1 - len(set(T))), repeated=int(len(T) - len(set(T))), gap_ticks=len(set(gaps)), delay_typical=round(float(np.median(own)), 3), delay_95=round(float(np.percentile(own, 95)), 3), delay_99=round(float(np.percentile(own, 99)), 3), delay_max=round(float(own.max()), 2), over_2s=round(float(np.mean(own > 2)), 5), gpu_memory_mb=float(info[:, 0].max()), gpu_busy=float(np.median(info[:, 1])), events=events, restarted=back)
 json.dump(r, open(f"data/live_{m}{'_break' if brk else ''}.json", "w"), indent=1); np.savez(f"data/live_{m}{'_break' if brk else ''}.npz", delay=own, tick=T); print(json.dumps(r, indent=1))

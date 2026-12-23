@@ -21,7 +21,12 @@ def lineup(m):
     except FileNotFoundError: raise HTTPException(404, "No such match")
 async def last(stream, n=1): return [(i, unpack(f[b"d"])) for i, f in await app.state.r.xrevrange(stream, count=n)]
 @app.get("/api/matches")
-def matches(): return [dict(id=d, title=config(d).get("title", d)) for d in sorted(os.listdir(DIR)) if os.path.exists(f"{DIR}/{d}/match.json")]
+async def matches():
+    """All matches, the one with the most recent live state first."""
+    out = [dict(id=d, title=config(d).get("title", d)) for d in sorted(os.listdir(DIR)) if os.path.exists(f"{DIR}/{d}/match.json")]
+    try: at = {o["id"]: int((await app.state.r.xrevrange(f"play:{o['id']}", count=1) or [(b"0-0",)])[0][0].split(b"-")[0]) for o in out}
+    except Exception: at = {}
+    return sorted((o | dict(live=at.get(o["id"], 0) > 0) for o in out), key=lambda o: -at.get(o["id"], 0))
 @app.get("/api/matches/{m}")
 def match(m: str): c = lineup(m); return dict(id=m, title=c.get("title", m), lineup=[{k: p.get(k) for k in ("name", "team", "gk", "shirt")} for p in c["lineup"]], strip=c.get("strip"))
 @app.get("/api/matches/{m}/state", response_model=State)
