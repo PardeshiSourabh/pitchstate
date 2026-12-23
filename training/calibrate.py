@@ -33,7 +33,7 @@ def sample(a):
         if c: d, b = min(c, key=lambda q: q[0]); r["ball_" + (b["status"] if b["status"] != "unknown" else "estimated")].append((b["conf"], d < 2.5))
     ev = [e for s in S for e in s["events"] if e["kind"] == "pass"]; th = [(e["frame"] / 2.5, G["ids"].index(e["player"]) if e["player"] in G["ids"] else -1) for e in G["bas"] if e["label"] in KINDS["pass"]]; hit = {i for i, _ in match([(e["tick"], J[e["id"]]) for e in ev], th)}
     from pitchstate.state import event_features
-    J2 = json.load(open(f"data/labels/{m}_clip.json")); h, st = (J2["half"], J2["start"]) if what == "clip" else (1, 0); lost = [((e["frame"] - st) / 2.5, 0) for e in json.load(open(f"data/labels/{m}_{h}.json"))["nodes"] if {"passFailed", "intercept"} & set(e["types"]) or any("ackle" in t for t in e["types"])]
+    J2 = json.load(open(f"data/labels/{m}_clip.json")); h, st = (J2["half"], J2["start"]) if what == "clip" else (1, 0); lost = [((e["frame"] - st) / 2.5, 0) for e in json.load(open(f"data/labels/{m}_{h}.json"))["nodes"] if {"passFailed", "intercept"} & set(e["types"]) or any("ackle" in t for t in e["types"])]; lost = [q for q in lost if 0 <= q[0] <= S[-1]["tick"]]
     al = [e for s in S for e in s["events"]]; r["rate"] = {}
     for k, lab in (("dribble", ("DRIVE",)), ("shot", ("SHOT", "GOAL")), ("tackle", ("PLAYER SUCCESSFUL TACKLE",)), ("ball out", ("OUT",)), ("loss", None)):
         me = [(e["tick"], 0) for e in al if e["kind"] == k]; tr = lost if lab is None else [(e["frame"] / 2.5, 0) for e in G["bas"] if e["label"] in lab]; r["rate"][k] = (len(match(me, tr, 20)), len(me), len(tr))

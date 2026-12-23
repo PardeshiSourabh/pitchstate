@@ -6,12 +6,12 @@ Training: all labelled questions from the other matches (body direction unknown 
 the other matches. Differences are tested on the same questions, resampling whole minutes of play.
 Usage: ablate.py run | final      (final trains the shipped model on everything except the two test matches)
 """
-import sys, glob, json, time, copy
+import os, sys, glob, json, time, copy
 import numpy as np, torch
 from pitchstate.features import BASE, BODY, NAMES, SPACE
 from pitchstate.predict import PLAYS, save
 from training.train_play import TE, VA, baselines, load, predict, sub, train
-S2 = BASE + SPACE; S3 = S2 + BODY; SEEDS = 3
+S2 = BASE + SPACE; S3 = S2 + BODY; SEEDS = int(os.environ.get('SEEDS', 3)); ONLY = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]
 def files(kind): return sorted(glob.glob(f"data/pd_{kind}_*.npz"))
 def uniq(D):
     """A clip and a recorded half can hold the same question; keep one."""
@@ -30,7 +30,7 @@ if __name__ == "__main__":
         for s in range(4): n = train(sub(L, no(L)), use, seed=s); nets.append(train(cat(sub(V, no(V)), sub(F, no(F))), use, epochs=5, seed=s, net=n, lr=3e-4))
         save(nets, "weights/play.pt"); te = ~no(V); D = sub(V, te); r = score(D, *predict(nets, D)); print("shipped model, two unseen matches:", {k: round(float(np.nanmean(v)), 3) for k, v in r.items()}); sys.exit()
     R = {k: [] for k in ("nearest open teammate", "video: positions and speed", "video: + pressure and options", "video: + body direction", "labels: positions and speed", "labels: + pressure and options", "labels: + body direction")}; order = []
-    for m in np.unique(V["m"]):
+    for m in ONLY or np.unique(V["m"]):
         tr, iv, jf = sub(L, L["m"] != m), V["m"] == m, F["m"] == m; te, tf = sub(V, iv), sub(F, jf); order.append(np.flatnonzero(iv)); X = {k: [] for k in R}
         for s in range(SEEDS):
             for fe, nm in ((BASE, "positions and speed"), (S2, "+ pressure and options"), (S3, "+ body direction")):
@@ -51,4 +51,4 @@ if __name__ == "__main__":
         for q in ("play", "logloss", "receiver", "recv_logloss"):
             if len(R[a][q]) != len(R[b][q]): continue
             d = diff(R[a], R[b], D, q, rng); out["tests"][f"{a} -> {b} | {q}"] = d; sign = "" if d[1] <= 0 <= d[2] else "  <- clear"; print(f"   {a} -> {b}, {q}: {d[0]:+.4f} (95% range {d[1]:+.4f} to {d[2]:+.4f}){sign}")
-    json.dump(out, open("data/ablation.json", "w"), indent=1); print(round(time.time() - t0), "s")
+    ONLY or json.dump(out, open("data/ablation.json", "w"), indent=1); print(round(time.time() - t0), "s")
