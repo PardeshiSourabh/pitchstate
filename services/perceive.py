@@ -2,6 +2,7 @@
 import os, time
 import cv2, numpy as np, torch
 from pitchstate.bus import Bus
+from pitchstate.clock import boot, now
 from pitchstate.calib import Calibration
 from pitchstate.perceive import Perceiver
 from pitchstate.source import Source
@@ -14,18 +15,18 @@ def main():
     t_inf = Histogram("pitchstate_perceive_seconds", "Time to read one tick on the graphics card", buckets=BUCKETS); done = Counter("pitchstate_ticks_total", "Ticks processed", ["stage"]).labels("perceive"); drop = Counter("pitchstate_ticks_dropped_total", "Ticks skipped because the system was behind"); people = Gauge("pitchstate_people_seen", "People found in the latest tick"); mem = Gauge("pitchstate_gpu_memory_bytes", "Graphics memory held"); up = Gauge("pitchstate_match_clock_seconds", "Match clock of the latest tick")
     blank = [(np.zeros((y1 - y0, x1 - x0), np.uint8), np.full((2, (y1 - y0) // 2, (x1 - x0) // 2), 128, np.uint8))] * 3
     for _ in range(5): P(blank)                                             # warm up before the clock starts
-    live, rate = c.get("live", True), c.get("fps", 25.0); key = f"anchor:{MATCH}"; anchor = bus.get(key); start = c.get("start_s", 0.0)
+    live, rate = c.get("live", True), c.get("fps", 25.0); key = f"anchor:{MATCH}"; saved = bus.get(key); anchor = saved["at"] if saved and saved["boot"] == boot() else None; start = c.get("start_s", 0.0)
     if live and "://" not in c["video"]:
         # a file stands in for a camera: after a restart the match has moved on, exactly as it would have
-        if anchor is None: anchor = time.time() + 1.0 - start; bus.put(key, anchor)
-        start = max(start, time.time() - anchor)
+        if anchor is None: anchor = now() + 1.0 - start; bus.put(key, dict(at=anchor, boot=boot()))
+        start = max(start, now() - anchor)
     src = Source(c["video"], P.roi, start_s=start, end_s=c.get("end_s"), live=live, fps=rate, anchor=anchor if live else None); dropped = 0; every = int(os.environ.get("PREVIEW_EVERY", 2)); print("ready", MATCH, "from", round(start, 1), "s", flush=True)
     for t in src:
         if stop.now: break
-        if live and time.time() - t.arrived > LATE: src.dropped += 1; src.dropped_ticks.append(t.n)
+        if live and now() - t.arrived > LATE: src.dropped += 1; src.dropped_ticks.append(t.n)
         else:
             a = time.perf_counter(); o = P(t.planes); d = time.perf_counter() - a; t_inf.observe(d); done.inc(); people.set(len(o["conf"])); up.set(t.t)
-            bus.send(f"obs:{MATCH}", dict(tick=t.n, frame=t.frame, arrived=t.arrived, seen=time.time(), **{k: o[k] for k in o}))
+            bus.send(f"obs:{MATCH}", dict(tick=t.n, frame=t.frame, arrived=t.arrived, seen=now(), **{k: o[k] for k in o}))
             if t.n % every == 0:
                 y, uv = t.planes[1]; im = cv2.cvtColor(np.concatenate([y.reshape(-1), uv.reshape(-1)]).reshape(-1, y.shape[1]), cv2.COLOR_YUV2BGR_I420); im = cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); bus.send(f"preview:{MATCH}", dict(tick=t.n, jpg=cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 72])[1].tobytes()), keep=80)
             if t.n % 50 == 0: mem.set(torch.cuda.memory_reserved())

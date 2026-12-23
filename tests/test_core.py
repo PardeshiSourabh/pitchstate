@@ -57,3 +57,7 @@ def test_running_towards_a_point_arrives_sooner(): t = arrival(np.zeros((2, 2)),
 def test_messages_keep_arrays():
     d = unpack(pack(dict(a=np.arange(6, dtype=np.float16).reshape(2, 3), b=None, e=np.zeros((0, 4))))); assert d["a"].dtype == np.float16 and d["a"].shape == (2, 3) and d["e"].shape == (0, 4)
 def test_public_record_is_valid_json(cal, lineup): s = to_state(play(cal, lineup, 30, ball=lambda t: (0.0, 5.0))[1][-1], lineup); assert State.model_validate_json(s.model_dump_json()) == s and "NaN" not in s.model_dump_json() and all(0 <= p.position.confidence <= 1 for p in s.players)
+def test_nothing_live_uses_the_wall_clock():
+    """The wall clock steps when time is synchronised; pacing and delays must not."""
+    from pathlib import Path
+    for f in [*Path("services").glob("*.py"), *Path("pitchstate").glob("*.py")]: assert "time.time(" not in f.read_text(), f

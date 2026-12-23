@@ -2,6 +2,7 @@
 import os, pickle, time
 import numpy as np
 from pitchstate.bus import Bus, pack
+from pitchstate.clock import now
 from pitchstate.calib import Calibration
 from pitchstate.engine import Engine
 from services.common import BUCKETS, MATCH, Counter, Gauge, Histogram, Stop, config, metrics
@@ -21,7 +22,7 @@ def main():
             for g in E.gaps[seen:]: gaps.inc(g[1] - g[0] + 1); print("gap", g, flush=True)
             seen = len(E.gaps)
             for s in S:
-                s["gap"] = any(g[0] <= s["tick"] <= g[1] for g in E.gaps[-5:]); s["attack"] = list(E.attack); s["arrived"] = o["arrived"]; s["sent"] = time.time()
+                s["gap"] = any(g[0] <= s["tick"] <= g[1] for g in E.gaps[-5:]); s["attack"] = list(E.attack); s["arrived"] = o["arrived"]; s["sent"] = now()
                 if s["has"] is not None: s["options"] = E.options(s, s["has"])
                 bus.send(f"state:{MATCH}", s); [evs.labels(e["kind"]).inc() for e in s["events"]]
             if S: s = S[-1]; conf.labels("position").set(float(np.mean(s["seen"])) if len(s["seen"]) else 0); conf.labels("facing").set(float(np.mean(s["face_conf"])) if len(s["seen"]) else 0); conf.labels("identity").set(float(np.mean(s["name_sure"])) if len(s["seen"]) else 0); conf.labels("ball").set(s["ball"]["conf"]); blind.set(int((~s["seen"]).sum()))

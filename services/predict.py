@@ -2,6 +2,7 @@
 import os, time
 import numpy as np, torch
 from pitchstate.bus import Bus
+from pitchstate.clock import now
 from pitchstate.predict import PLAYS, load, play_inputs
 from services.common import BUCKETS, MATCH, Counter, Gauge, Histogram, Stop, config, metrics
 
@@ -19,5 +20,5 @@ def main():
             if r is not None:
                 with torch.inference_mode(): o = [n(*r) for n in nets]
                 P, T, Q = (torch.stack(x).mean(0).numpy() for x in ([k[0].softmax(1) for k in o], [k[1].softmax(1) for k in o], [k[2].sigmoid() for k in o])); out |= dict(play=P.astype(np.float32), to=T[:, : len(s["id"])].astype(np.float32), quick=Q.astype(np.float32))
-            out["sent"] = time.time(); bus.send(f"play:{MATCH}", out); tm.observe(time.perf_counter() - a); done.inc(); lag.observe(max(0, out["sent"] - s["arrived"]))
+            out["sent"] = now(); bus.send(f"play:{MATCH}", out); tm.observe(time.perf_counter() - a); done.inc(); lag.observe(max(0, out["sent"] - s["arrived"]))
 if __name__ == "__main__": main()

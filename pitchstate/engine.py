@@ -13,8 +13,8 @@ class Engine:
         """Feed one tick. If ticks were skipped, coast through them and mark the gap."""
         if self.tick is not None and tick > self.tick + 1:
             t0 = self.tick; miss = tick - t0 - 1; self.gaps.append((self.tick + 1, tick - 1)); blank = {k: v[:0] for k, v in obs.items()}
-            out = [self._one(t0 + 1 + i, blank) for i in range(min(miss, 100))]
-            if miss > 100: self.tick = tick - 1
+            out = [self._one(t0 + 1 + i, blank) for i in range(min(miss, 3000))]
+            if miss > 3000: self.tick = tick - 1
             return [o for o in out + [self._one(tick, obs)] if o]
         return [o for o in [self._one(tick, obs)] if o]
 

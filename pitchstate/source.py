@@ -7,6 +7,7 @@ from __future__ import annotations
 import queue, threading, time
 from dataclasses import dataclass
 import av, numpy as np
+from pitchstate.clock import now
 
 @dataclass
 class Tick:
@@ -39,14 +40,14 @@ class Source:
                 if k < k0 - 1: continue
                 if self.stop.is_set() or (self.end is not None and k > self.end * self.fps + 1): break
                 if self.live and "://" not in self.url:
-                    wall0 = wall0 or time.time() - k / self.fps; d = wall0 + k / self.fps - time.time()
+                    wall0 = wall0 or now() - k / self.fps; d = wall0 + k / self.fps - now()
                     if d > 0: time.sleep(d)
                 mid = int(round(n * self.fps / self.rate))
                 if k < mid - 1: continue
                 keep[k] = self._crop(f)
                 if k >= mid + 1:
                     if all(j in keep for j in (mid - 1, mid, mid + 1)):
-                        t = Tick(n, mid, mid / self.fps, time.time(), [keep[j] for j in (mid - 1, mid, mid + 1)])
+                        t = Tick(n, mid, mid / self.fps, now(), [keep[j] for j in (mid - 1, mid, mid + 1)])
                         if self.live:
                             try: self.q.put_nowait(t)
                             except queue.Full: self.dropped += 1; self.dropped_ticks.append(n)

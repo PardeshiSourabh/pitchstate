@@ -5,6 +5,7 @@ import redis.asyncio as aredis
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from pitchstate.clock import now
 from pitchstate.bus import URL, unpack
 from pitchstate.schema import State, to_state
 from services.common import BUCKETS, config
@@ -45,7 +46,7 @@ async def live(ws: WebSocket, m: str):
                 if p.get("end"): await ws.send_text('{"end":true}'); continue
                 x = await r.xrange(f"state:{m}", min=p["src"], count=1)
                 if not x: continue
-                s = unpack(x[0][1][b"d"]); d = time.time() - s["arrived"]; o = to_state(s, c["lineup"], p); o.delay = round(d, 2); await ws.send_text(o.model_dump_json(exclude_none=False)); delay.observe(d); sent.inc()
+                s = unpack(x[0][1][b"d"]); d = now() - s["arrived"]; o = to_state(s, c["lineup"], p); o.delay = round(d, 2); await ws.send_text(o.model_dump_json(exclude_none=False)); delay.observe(d); sent.inc()
     except (WebSocketDisconnect, RuntimeError): pass
     finally: watching.dec()
 @app.websocket("/api/matches/{m}/picture")
