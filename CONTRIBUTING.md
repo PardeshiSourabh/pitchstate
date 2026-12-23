@@ -1,7 +1,8 @@
 # Working on Pitchstate
 
-Read `docs/overview.md` first: the task, the results and the known bottlenecks.
+Read `docs/overview.md` first: the task, the results and the known bottlenecks. Then `docs/capture.md`: recording comes first, prediction is one use of it.
 
+- **Anything that needs pixels goes in the recording** (`pitchstate/capture.py`), raw and with a confidence. Anything else is calculated from it. Every planned signal is listed in `pitchstate/statespace.py` with what it needs; run `python -m pitchstate.statespace` after changing it.
 - **Features need a reason first.** Do not add features in bulk and test them end to end. Propose each one in the form at the end of `docs/overview.md`, and wait for the owner to pick before writing model code.
 - **Footage, labels and trained weights are not in this repository.** Anything that needs them cannot be run here, so do not invent results. Say what should be run and what outcome would count against the idea.
 - **Test matches 128057 and 132831 are never used for choosing or tuning.**
