@@ -167,6 +167,7 @@ class Ball:
             if z.min() > -.6 and z.max() > .5 and z.max() < 25 and np.hypot(q[2], q[3]) < 38 and e1 < best.get("fly", (1e9,))[0]: best["fly"] = (e1, q)
         if "roll" in best:
             e0 = best["roll"][0]; e1 = best["fly"][0] if "fly" in best else 1e3; r["err"] = min(e0, e1); r["air"] = float(1 / (1 + np.exp(np.clip(-2.2 * (np.log(e0 + .3) - np.log(e1 + .3)) + .6, -30, 30))))
-            if r["air"] > .5: q = best["fly"][1]; r["z"] = float(max(0, q[4])); r["xy"], r["v"] = q[:2] + cam, q[2:4]
+            if r["air"] > .5 and "fly" not in best: r["air"] = np.nan          # fits neither a roll nor a flight: not known
+            elif r["air"] > .5: q = best["fly"][1]; r["z"] = float(max(0, q[4])); r["xy"], r["v"] = q[:2] + cam, q[2:4]
             else: r["z"] = 0.0
         return r

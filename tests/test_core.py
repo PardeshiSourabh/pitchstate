@@ -61,3 +61,10 @@ def test_nothing_live_uses_the_wall_clock():
     """The wall clock steps when time is synchronised; pacing and delays must not."""
     from pathlib import Path
     for f in [*Path("services").glob("*.py"), *Path("pitchstate").glob("*.py")]: assert "time.time(" not in f.read_text(), f
+def test_ball_tracking_survives_nonsense(cal):
+    """Jumps, false alarms and gaps must give 'not known', never a crash (a live run stopped on exactly this)."""
+    from pitchstate.track import Ball
+    r = np.random.default_rng(3); b = Ball(cal); n = 0
+    for t in range(4000):
+        k = r.integers(0, 4); p = np.c_[r.uniform(-50, 50, k), r.uniform(-33, 33, k)] * (.03 if t % 400 < 200 else 1) + ([np.sin(t / 9) * 20, 0] if t % 3 else 0); c = np.c_[cal.to_pixel(p), r.uniform(.2, 1, k), p] if k else np.zeros((0, 5)); o = b.step(c); n += o is not None and np.isnan(o["air"])
+    assert n > 0
