@@ -1,0 +1,134 @@
+[
+ {
+  "model": "RFDETRNano",
+  "px": 384,
+  "params_m": 30.5,
+  "batch": 1,
+  "runs": 119,
+  "median_ms": 11.3,
+  "p95_ms": 65.3,
+  "tiles_per_s": 89,
+  "vram_gb": 0.14
+ },
+ {
+  "model": "RFDETRNano",
+  "px": 384,
+  "params_m": 30.5,
+  "batch": 4,
+  "runs": 135,
+  "median_ms": 12.1,
+  "p95_ms": 64.4,
+  "tiles_per_s": 331,
+  "vram_gb": 0.2
+ },
+ {
+  "model": "RFDETRNano",
+  "px": 384,
+  "params_m": 30.5,
+  "batch": 8,
+  "runs": 104,
+  "median_ms": 13.5,
+  "p95_ms": 64.0,
+  "tiles_per_s": 593,
+  "vram_gb": 0.29
+ },
+ {
+  "model": "RFDETRNano",
+  "px": 384,
+  "params_m": 30.5,
+  "batch": 16,
+  "runs": 57,
+  "median_ms": 20.2,
+  "p95_ms": 63.5,
+  "tiles_per_s": 793,
+  "vram_gb": 0.46
+ },
+ {
+  "model": "RFDETRSmall",
+  "px": 512,
+  "params_m": 32.1,
+  "batch": 1,
+  "runs": 159,
+  "median_ms": 12.4,
+  "p95_ms": 14.7,
+  "tiles_per_s": 80,
+  "vram_gb": 0.17
+ },
+ {
+  "model": "RFDETRSmall",
+  "px": 512,
+  "params_m": 32.1,
+  "batch": 4,
+  "runs": 108,
+  "median_ms": 13.9,
+  "p95_ms": 69.6,
+  "tiles_per_s": 289,
+  "vram_gb": 0.27
+ },
+ {
+  "model": "RFDETRSmall",
+  "px": 512,
+  "params_m": 32.1,
+  "batch": 8,
+  "runs": 74,
+  "median_ms": 19.6,
+  "p95_ms": 69.7,
+  "tiles_per_s": 407,
+  "vram_gb": 0.42
+ },
+ {
+  "model": "RFDETRSmall",
+  "px": 512,
+  "params_m": 32.1,
+  "batch": 16,
+  "runs": 54,
+  "median_ms": 33.2,
+  "p95_ms": 65.3,
+  "tiles_per_s": 482,
+  "vram_gb": 0.71
+ },
+ {
+  "model": "RFDETRMedium",
+  "px": 576,
+  "params_m": 33.7,
+  "batch": 1,
+  "runs": 90,
+  "median_ms": 14.6,
+  "p95_ms": 75.4,
+  "tiles_per_s": 68,
+  "vram_gb": 0.18
+ },
+ {
+  "model": "RFDETRMedium",
+  "px": 576,
+  "params_m": 33.7,
+  "batch": 4,
+  "runs": 98,
+  "median_ms": 17.5,
+  "p95_ms": 26.3,
+  "tiles_per_s": 228,
+  "vram_gb": 0.32
+ },
+ {
+  "model": "RFDETRMedium",
+  "px": 576,
+  "params_m": 33.7,
+  "batch": 8,
+  "runs": 71,
+  "median_ms": 24.0,
+  "p95_ms": 73.7,
+  "tiles_per_s": 333,
+  "vram_gb": 0.5
+ },
+ {
+  "model": "RFDETRMedium",
+  "px": 576,
+  "params_m": 33.7,
+  "batch": 16,
+  "runs": 44,
+  "median_ms": 44.7,
+  "p95_ms": 53.1,
+  "tiles_per_s": 358,
+  "vram_gb": 0.87
+ }
+]
