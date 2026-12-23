@@ -44,7 +44,7 @@ If the graphics card falls behind, moments are skipped and marked as a gap, neve
 
 - **Body direction** has no labels in the dataset. A sprinting player faces where they run, so running players supply labels for free. For standing players, a pose model supplies a second opinion while training, and is not needed live.
 - **The ball** is a few pixels wide, and the dataset's ball track is a reconstruction. The ball network was trained in three rounds, each using the previous network's certain sightings, and its mistakes on boots, hands and heads as counter-examples.
-- **Camera calibration** is fitted from where labelled players stand, so no one marks pitch lines by hand.
+- **Camera calibration** uses the pitch points supplied with the dataset. The camera's height, needed to tell how high the ball is, is worked out from how tall players appear.
 
 ## Run It
 
