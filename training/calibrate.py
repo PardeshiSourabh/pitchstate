@@ -33,7 +33,11 @@ def sample(a):
         if c: d, b = min(c, key=lambda q: q[0]); r["ball_" + (b["status"] if b["status"] != "unknown" else "estimated")].append((b["conf"], d < 2.5))
     ev = [e for s in S for e in s["events"] if e["kind"] == "pass"]; th = [(e["frame"] / 2.5, G["ids"].index(e["player"]) if e["player"] in G["ids"] else -1) for e in G["bas"] if e["label"] in KINDS["pass"]]; hit = {i for i, _ in match([(e["tick"], J[e["id"]]) for e in ev], th)}
     from pitchstate.state import event_features
-    return m, {k: np.array(v, float) for k, v in r.items()}, np.array([event_features(e) for e in ev]), np.array([i in hit for i in range(len(ev))]), len(th)
+    J2 = json.load(open(f"data/labels/{m}_clip.json")); h, st = (J2["half"], J2["start"]) if what == "clip" else (1, 0); lost = [((e["frame"] - st) / 2.5, 0) for e in json.load(open(f"data/labels/{m}_{h}.json"))["nodes"] if {"passFailed", "intercept"} & set(e["types"]) or any("ackle" in t for t in e["types"])]
+    al = [e for s in S for e in s["events"]]; r["rate"] = {}
+    for k, lab in (("dribble", ("DRIVE",)), ("shot", ("SHOT", "GOAL")), ("tackle", ("PLAYER SUCCESSFUL TACKLE",)), ("ball out", ("OUT",)), ("loss", None)):
+        me = [(e["tick"], 0) for e in al if e["kind"] == k]; tr = lost if lab is None else [(e["frame"] / 2.5, 0) for e in G["bas"] if e["label"] in lab]; r["rate"][k] = (len(match(me, tr, 20)), len(me), len(tr))
+    return m, {k: v if k == "rate" else np.array(v, float) for k, v in r.items()}, np.array([event_features(e) for e in ev]), np.array([i in hit for i in range(len(ev))]), len(th)
 def lanes_fit():
     """Lane chance from 8,000 labelled short and medium passes: did passes with this much margin get through?"""
     from pitchstate.state import lanes; from training.play_inputs import match_data; X, Y = [], []
@@ -66,6 +70,8 @@ if __name__ == "__main__":
         from sklearn.linear_model import LogisticRegression
         X, y = np.concatenate([r[2] for r in TR]), np.concatenate([r[3] for r in TR]); c = LogisticRegression(C=1.0, fit_intercept=False, max_iter=500).fit(X, y); C["pass_real"] = [round(float(v), 4) for v in c.coef_[0]]
         for r in TU: q = c.predict_proba(r[2])[:, 1]; reliability(q, r[3], f"passes, tuning match {r[0]}"); [print(f"      keep over {t}: found {r[3][q > t].sum() / r[4]:.0%}, real {r[3][q > t].mean():.0%}") for t in (0, .3, .5)]
+        C["event_rate"] = {}
+        for k in TR[0][1]["rate"]: a, b, c0 = np.sum([r[1]["rate"][k] for r in TR], 0); C["event_rate"][k] = round(float((a + 1) / (b + 2)), 3); print(f"   {k}: we reported {b}, right {a / max(b, 1):.0%}; labelled {c0}, found {a / max(c0, 1):.0%}")
         C["lane"] = lanes_fit(); OUT.write_text(json.dumps(C, indent=1)); print({k: v if len(v) < 3 else len(v) for k, v in C.items()})
     else:
         jobs = [(a.split(":")[0], a.split(":")[1]) for a in sys.argv[2:]]; C = json.loads(OUT.read_text())
@@ -73,4 +79,4 @@ if __name__ == "__main__":
             for m, r, X, y, n in p.imap(sample, jobs):
                 print("test match", m)
                 for k in names + ("facing_walk",): d = r[k]; t = np.array(C["facing" if k == "facing_walk" else k]); len(d) and reliability(np.interp(d[:, 0], t[:, 0], t[:, 1]), d[:, 1], k)
-                q = 1 / (1 + np.exp(-X @ np.array(C["pass_real"]))); reliability(q, y, "passes"); [print(f"      keep over {t}: found {y[q > t].sum() / n:.0%}, real {y[q > t].mean():.0%}") for t in (0, .3, .5)]
+                print("   other events (right, reported, labelled):", r["rate"]); q = 1 / (1 + np.exp(-X @ np.array(C["pass_real"]))); reliability(q, y, "passes"); [print(f"      keep over {t}: found {y[q > t].sum() / n:.0%}, real {y[q > t].mean():.0%}") for t in (0, .3, .5)]

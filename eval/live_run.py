@@ -1,6 +1,7 @@
 """Play a match at true speed through every service and time each update.
 
-  live_run.py MATCH SECONDS [--break]     with --break, each service is killed once and restarted
+  live_run.py MATCH SECONDS [--break] [--keep OBS.npz]
+  --break kills each service once and restarts it; --keep saves what the live perception stage sent
 Needs Redis on REDIS_URL. Writes data/live_MATCH.json.
 """
 import json, os, signal, subprocess, sys, time
@@ -12,6 +13,7 @@ for k in ("obs", "state", "play", "preview", "snapshot", "anchor", "recorded"): 
 procs = {}
 def start(n):
     cmd = [sys.executable, "-m", f"services.{n}"] if n != "api" else [sys.executable, "-m", "uvicorn", "services.api:app", "--port", "8100", "--log-level", "warning"]; procs[n] = subprocess.Popen(cmd, env=env, stdout=open(f"data/logs/live_{n}.log", "a"), stderr=subprocess.STDOUT)
+keep = sys.argv[sys.argv.index("--keep") + 1] if "--keep" in sys.argv else None; keeper = subprocess.Popen([sys.executable, "eval/keep_obs.py", m, keep], env=env) if keep else None
 for n in ("state", "predict", "record", "api"): open(f"data/logs/live_{n}.log", "w").close(); start(n)
 open("data/logs/live_perceive.log", "w").close(); time.sleep(4); start("perceive"); D, T, W, gaps, info, arr = [], [], [], [], [], {}; a = b = b"0"; t0 = None; events = 0; plan = []; back = {}; smi = 0
 if brk: plan = [(40, "state"), (70, "predict"), (100, "perceive"), (140, "record")]
@@ -32,7 +34,7 @@ while True:
     if dead: print("stopped unexpectedly:", dead, flush=True); break
     if end or (t0 and now - t0 > secs): break
     if t0 is None and now - (globals().setdefault("T0", now)) > 150: print("nothing arrived"); break
-time.sleep(3); [p.send_signal(signal.SIGTERM) for p in procs.values()]; [p.wait(20) for p in procs.values()]
+time.sleep(3); keeper and (keeper.send_signal(signal.SIGTERM), keeper.wait(120)); [p.send_signal(signal.SIGTERM) for p in procs.values()]; [p.wait(20) for p in procs.values()]
 D, W, T = np.array(D), np.array(W), np.array(T); info = np.array(info); own = D                            # counted from the arrival of the moment described, not of the newest frame
 r = dict(match=m, seconds=float(W[-1] - W[0]), updates=len(T), expected=int(T[-1] - T[0] + 1), per_second=round(len(T) / (W[-1] - W[0]), 2), missing=int(T[-1] - T[0] + 1 - len(set(T))), repeated=int(len(T) - len(set(T))), gap_ticks=len(set(gaps)), delay_typical=round(float(np.median(own)), 3), delay_95=round(float(np.percentile(own, 95)), 3), delay_99=round(float(np.percentile(own, 99)), 3), delay_max=round(float(own.max()), 2), over_2s=round(float(np.mean(own > 2)), 5), gpu_memory_mb=float(info[:, 0].max()), gpu_busy=float(np.median(info[:, 1])), events=events, restarted=back)
 json.dump(r, open(f"data/live_{m}{'_break' if brk else ''}.json", "w"), indent=1); np.savez(f"data/live_{m}{'_break' if brk else ''}.npz", delay=own, tick=T); print(json.dumps(r, indent=1))

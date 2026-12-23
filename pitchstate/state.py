@@ -75,6 +75,9 @@ class Control:
             if not self.out and self.cur is not None and self.cur.get("live", True): ev += self._transfer(self.cur, None, n, b); ev.append(dict(kind="ball out", tick=n, id=None, team=None, x=float(b[0]), y=float(b[1]), conf=.7)); self.cur = None
             self.out = True; self.t_out = n
         elif ok and abs(b[0]) < 52 and abs(b[1]) < 33.5: self.out = False
+        rate = CAL.get("event_rate", {})                      # how often each kind was right on the training matches
+        for e in ev:
+            if e["kind"] in rate: e["conf"] = rate[e["kind"]] * (min(1.0, e["conf"] / .5) if e["kind"] == "loss" else 1)
         self.events += ev; return who, conf, ev
 
     def _kink(self):
