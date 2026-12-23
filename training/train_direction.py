@@ -11,12 +11,12 @@ torch.manual_seed(0); wrap = lambda a: np.angle(np.exp(1j * a))
 def load(m): z = np.load(f"data/crops_{m}.npz"); M = z["M"]; sp = np.hypot(M[:, 5], M[:, 6]); return z["X"], M, sp, wrap(np.arctan2(M[:, 6], M[:, 5]) - M[:, 7])
 u = lambda *s, lo=0., hi=1.: torch.empty(*s, device="cuda").uniform_(lo, hi)
 def like(o, y): k = o.norm(dim=1) + 1e-4; return o[:, 0] * y.cos() + o[:, 1] * y.sin() - torch.log(torch.special.i0e(k)) - k - 1.8379
-def fit(X, A, back, odd, weight, epochs, bs=128):
-    """back: chance he faces the other way; odd: chance the direction says nothing."""
-    n = len(X); net = DirectionNet(True).cuda().to(memory_format=torch.channels_last); steps = epochs * (n // bs); opt = torch.optim.AdamW(net.parameters(), 8e-4, weight_decay=.05); sch = torch.optim.lr_scheduler.OneCycleLR(opt, 8e-4, total_steps=steps); net.train()
+def fit(X, I, A, back, odd, weight, epochs, bs=128):
+    """X holds every picture once and I says which to use, so memory stays flat. back: chance he faces the other way; odd: chance the direction says nothing."""
+    n = len(I); net = DirectionNet(True).cuda().to(memory_format=torch.channels_last); steps = epochs * (n // bs); opt = torch.optim.AdamW(net.parameters(), 8e-4, weight_decay=.05); sch = torch.optim.lr_scheduler.OneCycleLR(opt, 8e-4, total_steps=steps); net.train()
     for e in range(epochs):
         for b in torch.randperm(n)[: n // bs * bs].split(bs):
-            x = X[b].cuda().permute(0, 3, 1, 2).float() / 255; y = A[b].cuda(); pb, po, w = back[b].cuda(), odd[b].cuda(), weight[b].cuda(); f = torch.where(u(bs) < .5, -1., 1.); y = y * f; s = u(bs, lo=.8, hi=1.2); r = u(bs, lo=-.15, hi=.15); th = torch.stack([torch.stack([f * s * r.cos(), -r.sin() * s, u(bs, lo=-.1, hi=.1)], 1), torch.stack([f * s * r.sin(), r.cos() * s, u(bs, lo=-.1, hi=.1)], 1)], 1)
+            x = X[I[b]].cuda().permute(0, 3, 1, 2).float() / 255; y = A[b].cuda(); pb, po, w = back[b].cuda(), odd[b].cuda(), weight[b].cuda(); f = torch.where(u(bs) < .5, -1., 1.); y = y * f; s = u(bs, lo=.8, hi=1.2); r = u(bs, lo=-.15, hi=.15); th = torch.stack([torch.stack([f * s * r.cos(), -r.sin() * s, u(bs, lo=-.1, hi=.1)], 1), torch.stack([f * s * r.sin(), r.cos() * s, u(bs, lo=-.1, hi=.1)], 1)], 1)
             x = F.grid_sample(x, F.affine_grid(th, x.shape, align_corners=False), padding_mode="border", align_corners=False)
             if torch.rand(1) < .4: q = int(torch.randint(24, 60, (1,))); x = F.interpolate(F.interpolate(x, size=q, mode="area"), size=96, mode="bilinear")
             if torch.rand(1) < .5: x = x[:, torch.randperm(3)]
@@ -42,12 +42,14 @@ def test(net, ms, name):
         q = np.load(f"data/pose_{m}.npz"); j = (sp[q["k"]] < 1) & (q["c"] > .6); o = run(net, X[q["k"][j]]); er = np.degrees(np.abs(wrap(np.arctan2(o[:, 1], o[:, 0]) - q["a"][j]))); r.append(f"standing, agrees with the pose model within 45: {np.mean(er < 45):.0%}")
         print(name, "unseen", m, *r, sep=" | ", flush=True)
 if __name__ == "__main__":
-    tr, te, out, E = sys.argv[1].split(","), sys.argv[2].split(","), sys.argv[3], int(sys.argv[4]); t0 = time.time(); D = {m: load(m) for m in tr}; rng = np.random.default_rng(0); sel = {}; parts = []
-    for m, (X, M, sp, a) in D.items():
-        ok = M[:, 8] < .35; run_ = np.flatnonzero(ok & (sp > 3) & (sp < 10)); walk = np.flatnonzero(ok & (sp > 1.3) & (sp <= 3)); k = np.r_[run_, walk]; r = sp[k] > 3; parts.append((X[k], a[k], np.where(r, .02, .10), np.where(r, .02, .10), np.where(r, 1.0, .6)))
-    cat = lambda P: [torch.from_numpy(np.concatenate([p[i] for p in P]).astype(np.uint8 if i == 0 else np.float32)) for i in range(5)]
-    if "--movement-only" not in sys.argv:
-        for m, (X, M, sp, a) in D.items():
-            q = np.load(f"data/pose_{m}.npz"); k, pa, c = q["k"], q["a"], q["c"]; num = readable(m, X[k], M[k]); good = (sp[k] < 3) & (c > .4) & ~(num & (np.abs(pa) > 1.2)); k, pa = k[good], pa[good]; parts.append((X[k], pa, np.full(len(k), .06), np.full(len(k), .15), np.full(len(k), .6)))
-            k = np.flatnonzero((sp < 3) & (M[:, 8] < .2)); k = k[readable(m, X[k], M[k])]; k = rng.permutation(k)[:2500]; parts.append((X[k], rng.normal(0, .4, len(k)), np.full(len(k), .001), np.full(len(k), .05), np.full(len(k), .4)))   # somewhere around "away"
-    net = fit(*cat(parts), epochs=E); print(f"{sum(len(p[0]) for p in parts)} crops, {time.time() - t0:.0f} s"); test(net, te, "result"); torch.save(net.state_dict(), out)
+    tr, te, out, E = sys.argv[1].split(","), sys.argv[2].split(","), sys.argv[3], int(sys.argv[4]); t0 = time.time(); rng = np.random.default_rng(0); parts = []; n = [int(np.load(f"data/crops_{m}.npz")["M"].shape[0]) for m in tr]; X = torch.empty((sum(n), 96, 96, 3), dtype=torch.uint8); at = 0
+    for m, c in zip(tr, n):
+        x, M, sp, a = load(m); X[at:at + c] = torch.from_numpy(x); ok = M[:, 8] < .35; k = np.flatnonzero(ok & (sp > 1.3) & (sp < 10)); r = sp[k] > 3; parts.append((k + at, a[k], np.where(r, .02, .10), np.where(r, .02, .10), np.where(r, 1.0, .6)))
+        if "--movement-only" not in sys.argv:
+            q = np.load(f"data/pose_{m}.npz"); num = np.zeros(c, bool); s = np.flatnonzero((sp < 3) & ok)
+            for j in np.array_split(s, 8): num[j] = readable(m, x[j], M[j])
+            k, pa = q["k"], q["a"]; good = (sp[k] < 3) & (q["c"] > .4) & ~(num[k] & (np.abs(pa) > 1.2)); k, pa = k[good], pa[good]; parts.append((k + at, pa, np.full(len(k), .06), np.full(len(k), .15), np.full(len(k), .6)))
+            k = rng.permutation(np.flatnonzero(num & (M[:, 8] < .2)))[:2500]; parts.append((k + at, rng.normal(0, .4, len(k)), np.full(len(k), .001), np.full(len(k), .05), np.full(len(k), .4)))   # somewhere around "away"
+        at += c; del x
+    cat = [torch.from_numpy(np.concatenate([p[i] for p in parts]).astype(np.int64 if i == 0 else np.float32)) for i in range(5)]
+    net = fit(X, *cat, epochs=E); print(f"{len(cat[0])} examples, {time.time() - t0:.0f} s", flush=True); del X; test(net, te, "result"); torch.save(net.state_dict(), out)
