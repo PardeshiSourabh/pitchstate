@@ -1,32 +1,53 @@
-"""Learn body direction from players on the move, who face where they run. Test on matches not trained on."""
+"""Learn body direction without hand labels.
+
+Two teachers. Movement: people on the move mostly face where they go, runners almost always, walkers sometimes
+backwards, and the loss allows for that. Pose: a general pose model gives a rough direction for slow and standing
+players. A readable shirt number overrules a pose that says he faces the camera. Tested on matches not trained on.
+Usage: train_direction.py TRAIN TEST OUT EPOCHS
+"""
 import sys, time, numpy as np, torch, torch.nn.functional as F
 from pitchstate.nets import DirectionNet
-torch.manual_seed(0); tr, te, out, E = sys.argv[1].split(","), sys.argv[2].split(","), sys.argv[3], int(sys.argv[4])
-wrap = lambda a: np.angle(np.exp(1j * a))
-def load(m):
-    z = np.load(f"data/crops_{m}.npz"); M = z["M"]; sp = np.hypot(M[:, 5], M[:, 6]); return z["X"], M, sp, wrap(np.arctan2(M[:, 6], M[:, 5]) - M[:, 7])
-def pick(M, sp, lo): return np.flatnonzero((sp > lo) & (sp < 10) & (M[:, 8] < .35))
-Xs, As = [], []
-for m in tr: X, M, sp, a = load(m); k = pick(M, sp, 3.0); Xs.append(torch.from_numpy(X[k])); As.append(torch.tensor(a[k], dtype=torch.float32))
-X, A = torch.cat(Xs).cuda(), torch.cat(As).cuda(); n = len(X); bs = 128; net = DirectionNet(True).cuda().to(memory_format=torch.channels_last)
-opt = torch.optim.AdamW(net.parameters(), 8e-4, weight_decay=.05); sch = torch.optim.lr_scheduler.OneCycleLR(opt, 8e-4, total_steps=E * (n // bs)); t0 = time.time(); u = lambda *s, lo=0., hi=1.: torch.empty(*s, device="cuda").uniform_(lo, hi)
-for e in range(E):
-    net.train()
-    for b in torch.randperm(n, device="cuda")[: n // bs * bs].split(bs):
-        x = X[b].permute(0, 3, 1, 2).float() / 255; y = A[b].clone(); f = torch.where(u(bs) < .5, -1., 1.); y = y * f
-        s = u(bs, lo=.8, hi=1.2); r = u(bs, lo=-.15, hi=.15); th = torch.stack([torch.stack([f * s * r.cos(), -r.sin() * s, u(bs, lo=-.1, hi=.1)], 1), torch.stack([f * s * r.sin(), r.cos() * s, u(bs, lo=-.1, hi=.1)], 1)], 1)
-        x = F.grid_sample(x, F.affine_grid(th, x.shape, align_corners=False), padding_mode="border", align_corners=False)
-        if torch.rand(1) < .4: q = int(torch.randint(24, 60, (1,))); x = F.interpolate(F.interpolate(x, size=q, mode="area"), size=96, mode="bilinear")
-        if torch.rand(1) < .5: x = x[:, torch.randperm(3)]            # other kit colours
-        x = (x * u(bs, 3, 1, 1, lo=.7, hi=1.35) + u(bs, 1, 1, 1, lo=-.1, hi=.1)).clamp(0, 1)
-        with torch.autocast("cuda", torch.bfloat16): o = net(x.to(memory_format=torch.channels_last))
-        o = o.float(); k = o.norm(dim=1) + 1e-4; like = o[:, 0] * y.cos() + o[:, 1] * y.sin() - torch.log(torch.special.i0e(k)) - k - 1.8379
-        loss = -torch.logaddexp(like + np.log(.97), torch.tensor(np.log(.03) - 1.8379, device="cuda")).mean()   # 3% may run backwards
-        opt.zero_grad(); loss.backward(); opt.step(); sch.step()
-torch.save(net.state_dict(), out); print(f"trained on {n} crops from {tr} in {time.time()-t0:.0f} s"); net.eval()
-for m in te:
-    Xt, M, sp, a = load(m); k = pick(M, sp, 3.0)
-    with torch.inference_mode(), torch.autocast("cuda", torch.float16): o = torch.cat([net(torch.from_numpy(Xt[k[i:i + 512]]).cuda().permute(0, 3, 1, 2).float() / 255) for i in range(0, len(k), 512)]).float().cpu().numpy()
-    er = np.degrees(np.abs(wrap(np.arctan2(o[:, 1], o[:, 0]) - a[k]))); c = np.hypot(*o.T); h = M[k, 2]
-    print(f"  unseen {m}: n {len(k)} median {np.median(er):.0f} deg, within 30 {np.mean(er < 30):.0%}, over 90 {np.mean(er > 90):.1%} | by height", {f"{lo}-{hi}": f"{np.mean(er[(h >= lo) & (h < hi)] < 30):.0%}" for lo, hi in ((0, 40), (40, 50), (50, 65), (65, 200))})
-    q = np.quantile(c, [0, .25, .5, .75, 1]); print("   sureness quarter, low to high: within 30", [f"{np.mean(er[(c >= q[i]) & (c <= q[i + 1])] < 30):.0%}" for i in range(4)], "length", q.round(1))
+torch.manual_seed(0); wrap = lambda a: np.angle(np.exp(1j * a))
+def load(m): z = np.load(f"data/crops_{m}.npz"); M = z["M"]; sp = np.hypot(M[:, 5], M[:, 6]); return z["X"], M, sp, wrap(np.arctan2(M[:, 6], M[:, 5]) - M[:, 7])
+u = lambda *s, lo=0., hi=1.: torch.empty(*s, device="cuda").uniform_(lo, hi)
+def like(o, y): k = o.norm(dim=1) + 1e-4; return o[:, 0] * y.cos() + o[:, 1] * y.sin() - torch.log(torch.special.i0e(k)) - k - 1.8379
+def fit(X, A, back, odd, weight, epochs, bs=128):
+    """back: chance he faces the other way; odd: chance the direction says nothing."""
+    n = len(X); net = DirectionNet(True).cuda().to(memory_format=torch.channels_last); steps = epochs * (n // bs); opt = torch.optim.AdamW(net.parameters(), 8e-4, weight_decay=.05); sch = torch.optim.lr_scheduler.OneCycleLR(opt, 8e-4, total_steps=steps); net.train()
+    for e in range(epochs):
+        for b in torch.randperm(n)[: n // bs * bs].split(bs):
+            x = X[b].cuda().permute(0, 3, 1, 2).float() / 255; y = A[b].cuda(); pb, po, w = back[b].cuda(), odd[b].cuda(), weight[b].cuda(); f = torch.where(u(bs) < .5, -1., 1.); y = y * f; s = u(bs, lo=.8, hi=1.2); r = u(bs, lo=-.15, hi=.15); th = torch.stack([torch.stack([f * s * r.cos(), -r.sin() * s, u(bs, lo=-.1, hi=.1)], 1), torch.stack([f * s * r.sin(), r.cos() * s, u(bs, lo=-.1, hi=.1)], 1)], 1)
+            x = F.grid_sample(x, F.affine_grid(th, x.shape, align_corners=False), padding_mode="border", align_corners=False)
+            if torch.rand(1) < .4: q = int(torch.randint(24, 60, (1,))); x = F.interpolate(F.interpolate(x, size=q, mode="area"), size=96, mode="bilinear")
+            if torch.rand(1) < .5: x = x[:, torch.randperm(3)]
+            x = (x * u(bs, 3, 1, 1, lo=.7, hi=1.35) + u(bs, 1, 1, 1, lo=-.1, hi=.1)).clamp(0, 1)
+            with torch.autocast("cuda", torch.bfloat16): o = net(x.to(memory_format=torch.channels_last))
+            o = o.float(); l = torch.logsumexp(torch.stack([like(o, y) + torch.log(1 - pb - po), like(o, y + np.pi) + torch.log(pb + 1e-6), torch.log(po) - 1.8379]), 0); loss = -(l * w).sum() / w.sum(); opt.zero_grad(); loss.backward(); opt.step(); sch.step()
+    return net.eval()
+@torch.inference_mode()
+def run(net, X):
+    with torch.autocast("cuda", torch.float16): return torch.cat([net(torch.from_numpy(X[i:i + 512]).cuda().permute(0, 3, 1, 2).float() / 255) for i in range(0, len(X), 512)]).float().cpu().numpy()
+def readable(m, X, M):
+    """Is this player's own number clearly read? Then we are looking at his back."""
+    import json; from pitchstate.nets import IdentityNet
+    J = json.load(open(f"data/labels/{m}_clip.json")); sh = np.load(f"data/labels/{m}_{J['half']}.npz")["shirt"].astype(int)[np.array(J["label_index"])[M[:, 1].astype(int)]]; net = IdentityNet().cuda().eval(); net.load_state_dict(torch.load("data/id_v1.pt")); o = []
+    with torch.inference_mode(), torch.autocast("cuda", torch.float16):
+        for i in range(0, len(X), 512): o.append(net(IdentityNet.cut(torch.from_numpy(X[i:i + 512]).cuda().permute(0, 3, 1, 2).float() / 255))[0].float().cpu())
+    o = torch.cat(o); t, u_ = o[:, :11].softmax(1).numpy(), o[:, 11:].softmax(1).numpy(); r = np.arange(len(X)); return (t[r, np.where(sh < 10, 10, (sh // 10) % 10)] > .7) & (u_[r, sh % 10] > .7) & (M[:, 2] > 42) & (sh < 100)
+def test(net, ms, name):
+    for m in ms:
+        X, M, sp, a = load(m); r = []
+        for lo, hi in ((3, 10), (1.5, 3)): k = np.flatnonzero((sp > lo) & (sp < hi) & (M[:, 8] < .35)); o = run(net, X[k]); er = np.degrees(np.abs(wrap(np.arctan2(o[:, 1], o[:, 0]) - a[k]))); c = np.hypot(*o.T); r.append(f"{lo}-{hi} m/s: within 30 {np.mean(er < 30):.0%}, over 90 {np.mean(er > 90):.0%}, surest three quarters {np.mean(er[c > np.quantile(c, .25)] < 30):.0%}")
+        k = np.flatnonzero((sp < 1) & (M[:, 8] < .2)); k = k[readable(m, X[k], M[k])]; o = run(net, X[k]); r.append(f"standing with number showing ({len(k)}): facing away {np.mean(np.degrees(np.abs(np.arctan2(o[:, 1], o[:, 0]))) < 60):.0%}")
+        q = np.load(f"data/pose_{m}.npz"); j = (sp[q["k"]] < 1) & (q["c"] > .6); o = run(net, X[q["k"][j]]); er = np.degrees(np.abs(wrap(np.arctan2(o[:, 1], o[:, 0]) - q["a"][j]))); r.append(f"standing, agrees with the pose model within 45: {np.mean(er < 45):.0%}")
+        print(name, "unseen", m, *r, sep=" | ", flush=True)
+if __name__ == "__main__":
+    tr, te, out, E = sys.argv[1].split(","), sys.argv[2].split(","), sys.argv[3], int(sys.argv[4]); t0 = time.time(); D = {m: load(m) for m in tr}; rng = np.random.default_rng(0); sel = {}; parts = []
+    for m, (X, M, sp, a) in D.items():
+        ok = M[:, 8] < .35; run_ = np.flatnonzero(ok & (sp > 3) & (sp < 10)); walk = np.flatnonzero(ok & (sp > 1.3) & (sp <= 3)); k = np.r_[run_, walk]; r = sp[k] > 3; parts.append((X[k], a[k], np.where(r, .02, .10), np.where(r, .02, .10), np.where(r, 1.0, .6)))
+    cat = lambda P: [torch.from_numpy(np.concatenate([p[i] for p in P]).astype(np.uint8 if i == 0 else np.float32)) for i in range(5)]
+    if "--movement-only" not in sys.argv:
+        for m, (X, M, sp, a) in D.items():
+            q = np.load(f"data/pose_{m}.npz"); k, pa, c = q["k"], q["a"], q["c"]; num = readable(m, X[k], M[k]); good = (sp[k] < 3) & (c > .4) & ~(num & (np.abs(pa) > 1.2)); k, pa = k[good], pa[good]; parts.append((X[k], pa, np.full(len(k), .06), np.full(len(k), .15), np.full(len(k), .6)))
+            k = np.flatnonzero((sp < 3) & (M[:, 8] < .2)); k = k[readable(m, X[k], M[k])]; k = rng.permutation(k)[:2500]; parts.append((X[k], rng.normal(0, .4, len(k)), np.full(len(k), .001), np.full(len(k), .05), np.full(len(k), .4)))   # somewhere around "away"
+    net = fit(*cat(parts), epochs=E); print(f"{sum(len(p[0]) for p in parts)} crops, {time.time() - t0:.0f} s"); test(net, te, "result"); torch.save(net.state_dict(), out)

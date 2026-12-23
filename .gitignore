@@ -4,3 +4,9 @@ data/
 *.pt
 *.mp4
 __pycache__/
+node_modules/
+.next/
+*.tsbuildinfo
+matches/
+out/
+weights/

@@ -17,9 +17,9 @@ class Tick:
     planes: list        # three (y, uv) crops, still in the camera's own colour format
 
 class Source:
-    def __init__(self, url, roi, start_s=0.0, end_s=None, live=False, fps=25.0, rate=10.0, max_wait=8):
+    def __init__(self, url, roi, start_s=0.0, end_s=None, live=False, fps=25.0, rate=10.0, max_wait=4, anchor=None):
         self.url, self.roi, self.live, self.fps, self.rate, self.start, self.end = url, roi, live, fps, rate, start_s, end_s
-        self.q = queue.Queue(max_wait); self.dropped = 0; self.dropped_ticks = []; self.stop = threading.Event(); self.error = None
+        self.q = queue.Queue(max_wait); self.dropped = 0; self.dropped_ticks = []; self.stop = threading.Event(); self.error = None; self.anchor = anchor
         self.thread = threading.Thread(target=self._read, daemon=True); self.thread.start()
 
     def _crop(self, f):
@@ -30,7 +30,7 @@ class Source:
     def _read(self):
         try:
             c = av.open(self.url, options={"rtsp_transport": "tcp"} if self.url.startswith("rtsp") else {}); s = c.streams.video[0]; s.thread_type = "AUTO"
-            k0 = int(round(self.start * self.fps)); n = int(np.ceil(self.start * self.rate)); keep = {}; wall0 = None; k = -1
+            k0 = int(round(self.start * self.fps)); n = int(np.ceil(self.start * self.rate)); keep = {}; wall0 = self.anchor; k = -1
             if k0 > 500:                                   # jump near the start, then count exactly
                 s0 = s.start_time or 0; c.seek(int(s0 + (k0 - 60) / self.fps / s.time_base), stream=s)
             for f in c.decode(s):
