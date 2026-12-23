@@ -52,7 +52,7 @@ def score(m, what, seconds=None):
     for e in ev:
         d = [np.linalg.norm(by[k]["xy"] - G["fix"][int(k * 2.5), G["ids"].index(e["player"])]) for k in range(int(e["frame"] / 2.5) - 8, int(e["frame"] / 2.5) + 5) if k in by and int(k * 2.5) < len(G["fix"])]
         if d: near.append(np.nanmin(np.r_[99, d]))
-    lv = [G["live"][min(int(n * 2.5), len(G["live"]) - 1)] for n, _, _ in R]; print("    ball seen in", f"{np.mean([b['seen'] for (_, _, b), l in zip(R, lv) if l]):.0%} of live moments | passes the touching player within 2.5 m at {np.mean(np.array(near) < 2.5):.0%} of {len(near)} touches", flush=True)
+    lv = [G["live"][min(int(n * 2.5), len(G["live"]) - 1)] for n, _, _ in R]; print("    ball measured in", f"{np.mean([b['sure'] for (_, _, b), l in zip(R, lv) if l]):.0%}, followed in", f"{np.mean([b['seen'] for (_, _, b), l in zip(R, lv) if l]):.0%} of live moments | passes the touching player within 2.5 m at {np.mean(np.array(near) < 2.5):.0%} of {len(near)} touches", flush=True)
     return G, L, R, A
 if __name__ == "__main__":
     for m in sys.argv[2:]: score(m, sys.argv[1])

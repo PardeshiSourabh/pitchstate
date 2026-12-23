@@ -1,0 +1,7 @@
+groups:
+  - name: pitchstate
+    rules:
+      - { alert: FeedTooFarBehind, expr: 'histogram_quantile(0.95, sum by (le) (rate(pitchstate_end_to_end_seconds_bucket[1m]))) > 2', for: 30s, annotations: { summary: "The feed is more than 2 seconds behind the camera" } }
+      - { alert: VideoBeingSkipped, expr: 'rate(pitchstate_ticks_dropped_total[1m]) > 0.5', for: 30s, annotations: { summary: "More than one tick in twenty is being skipped" } }
+      - { alert: StageStopped, expr: 'up{job="pitchstate"} == 0', for: 20s, annotations: { summary: "{{ $labels.instance }} is not answering" } }
+      - { alert: BallLost, expr: 'avg_over_time(pitchstate_confidence{field="ball"}[2m]) < 0.2', for: 2m, annotations: { summary: "The ball has not been followed for two minutes" } }

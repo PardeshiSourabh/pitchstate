@@ -1,14 +1,14 @@
-import sys, time, glob, numpy as np, torch, torch.nn.functional as F
+import os, sys, time, glob, numpy as np, torch, torch.nn.functional as F
 from pitchstate.nets import BallNet
 torch.manual_seed(0); names, epochs, out = sys.argv[1].split(","), int(sys.argv[2]), sys.argv[3]; cap = int(sys.argv[4]) if len(sys.argv) > 4 else 1200
-X, Y = [], []; rng = np.random.default_rng(0); share = {0: cap, 1: cap // 6, 2: cap // 3}   # ball, empty pitch, false alarm
+X, Y = [], []; rng = np.random.default_rng(0); share = {0: cap, 1: cap // 6, 2: int(cap * float(os.environ.get("FALSE_SHARE", .34)))}   # ball, empty pitch, false alarm
 for n in names:
     z = np.load(f"data/ball_{n}.npz"); a = np.load(f"data/ball_{n}.npy", mmap_mode="r"); L, kind = z["label"], z["kind"]
     i = np.sort(np.concatenate([rng.permutation(np.flatnonzero(kind == k))[:c] for k, c in share.items()])); has = np.isfinite(L[i, 0])
     X.append(torch.from_numpy(np.ascontiguousarray(a[i])).cuda()); Y.append(torch.tensor(np.c_[np.nan_to_num(L[i, :2] - z["org"][i]), has], dtype=torch.float32).cuda())
 X, Y = torch.cat(X), torch.cat(Y); print("examples", len(X), "with ball", int(Y[:, 2].sum()), "GPU GB %.1f" % (X.numel() / 1e9), flush=True)
-net = BallNet().cuda().to(memory_format=torch.channels_last); bs, S = 24, 352; steps = epochs * (len(X) // bs)
-opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=.02); sch = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=steps); t0 = time.time(); g = torch.arange(S // 2, device="cuda") + .5
+net = BallNet().cuda().to(memory_format=torch.channels_last); init = os.environ.get('INIT'); LR = float(os.environ.get('LR', 2e-3)); init and net.load_state_dict(torch.load(init)); bs, S = 24, 352; steps = epochs * (len(X) // bs)
+opt = torch.optim.AdamW(net.parameters(), LR, weight_decay=.02); sch = torch.optim.lr_scheduler.OneCycleLR(opt, LR, total_steps=steps); t0 = time.time(); g = torch.arange(S // 2, device="cuda") + .5
 for e in range(epochs):
     tot = 0
     for b in torch.randperm(len(X), device="cuda")[: len(X) // bs * bs].split(bs):

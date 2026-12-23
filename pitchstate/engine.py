@@ -12,8 +12,8 @@ class Engine:
     def step(self, tick, obs):
         """Feed one tick. If ticks were skipped, coast through them and mark the gap."""
         if self.tick is not None and tick > self.tick + 1:
-            miss = tick - self.tick - 1; self.gaps.append((self.tick + 1, tick - 1)); blank = {k: v[:0] for k, v in obs.items()}
-            out = [self._one(self.tick + 1 + i, blank) for i in range(min(miss, 100))]
+            t0 = self.tick; miss = tick - t0 - 1; self.gaps.append((self.tick + 1, tick - 1)); blank = {k: v[:0] for k, v in obs.items()}
+            out = [self._one(t0 + 1 + i, blank) for i in range(min(miss, 100))]
             if miss > 100: self.tick = tick - 1
             return [o for o in out + [self._one(tick, obs)] if o]
         return [o for o in [self._one(tick, obs)] if o]
@@ -28,13 +28,13 @@ class Engine:
         box = a["box"][k]; who, cc, ev = self.control.step(n, nm, P, V, team, np.nan_to_num(box, nan=-1e6), b)
         # the ball when it is hidden: with the player who last had it, for a short while
         xy, st, conf = b["xy"].copy(), UNKNOWN, 0.0
-        if b["seen"]: st, conf = MEASURED, float(np.clip(b["score"] * 1.15, 0, .99)); self.lastball = (n, xy.copy()); 
-        elif np.isfinite(xy).all(): st, conf = ESTIMATED, .6; self.lastball = (n, xy.copy())
+        if b["sure"]: st, conf = MEASURED, b["score"]; self.lastball = (n, xy.copy())
+        elif np.isfinite(xy).all(): st, conf = ESTIMATED, .5 * b["score"] + .1; self.lastball = (n, xy.copy())
         elif self.control.cur is not None and n - self.control.cur["end"] < 25 and self.control.cur["id"] in nm: i = int(np.flatnonzero(nm == self.control.cur["id"])[0]); xy = P[i] + .5 * np.array([np.cos(ang[i]), np.sin(ang[i])]); st, conf = ESTIMATED, .4
         elif self.lastball and n - self.lastball[0] < 15: xy = self.lastball[1]; st, conf = ESTIMATED, .2
         if who != self.holder: self.holder, self.hold0 = who, n
         q = a["name"] < 0
-        return dict(tick=n, id=nm, team=team, P=P, V=V, A=a["acc"][k], std=a["std"][k], seen=seen, miss=miss, name_sure=a["name_sure"][k], ang=ang, face_conf=np.where(seen | (miss < 5), fc, 0.0), press_id=np.where(near >= 0, nm[np.maximum(near, 0)], -1), press_t=t1, press_rel=rel, press_n=cnt, box=box, ball=dict(xy=xy, v=b["v"], z=b["z"], air=b["air"], uv=b["uv"], status=st, conf=conf), has=who, has_conf=cc, hold=(n - self.hold0) * DT if who is not None else 0.0, events=ev, others=a["x"][q][:, :2])
+        return dict(tick=n, id=nm, team=team, P=P, V=V, A=a["acc"][k], std=a["std"][k], seen=seen, miss=miss, name_sure=a["name_sure"][k], ang=ang, face_raw=np.where(seen, np.hypot(*a["face"][k].T), 0.0), face_conf=np.where(seen | (miss < 5), fc, 0.0), press_id=np.where(near >= 0, nm[np.maximum(near, 0)], -1), press_t=t1, press_rel=rel, press_n=cnt, box=box, ball=dict(xy=xy, v=b["v"], z=b["z"], air=b["air"], uv=b["uv"], status=st, conf=conf), has=who, has_conf=cc, hold=(n - self.hold0) * DT if who is not None else 0.0, events=ev, others=a["x"][q][:, :2])
 
     def options(self, s, name):
         """Every teammate as a passing option for one player."""

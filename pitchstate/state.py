@@ -45,19 +45,23 @@ def direction(d, attack):
     """forward / sideways / back, by angle from the direction of attack."""
     a = np.degrees(np.abs(np.arctan2(d[..., 1], d[..., 0] * attack))); return np.where(a < 60, 0, np.where(a > 120, 2, 1))
 
+EV = ("bias", "seen", "length", "seconds", "speed", "touch", "air", "since_out", "edge", "complete", "crowd", "gap")
+def event_features(e):
+    return [1.0, e["seen"], min(e["length"], 50) / 20, min(e["seconds"], 5) / 2, min(e["length"] / max(e["seconds"], .1), 30) / 15, min(e["touch"], 3) / 2, e["high_conf"], min(e["since_out"], 30) / 15, float(e["edge"] < 2.5), float(e["complete"]), min(e["crowd"], 4) / 2, float(e["length"] < 4)]
+
 class Control:
     """Who has the ball, and what happened: passes, long balls, headers, shots, dribbles, tackles, losses, ball out."""
-    def __init__(self, attack): self.attack = attack; self.cur = None; self.last = None; self.h = deque(maxlen=40); self.events = []; self.quiet = 0; self.out = False; self.pend = None
+    def __init__(self, attack): self.attack = attack; self.cur = None; self.last = None; self.h = deque(maxlen=40); self.events = []; self.quiet = 0; self.out = False; self.pend = None; self.t_out = -999; self.crowd = 0
 
     def step(self, n, ids, P, V, team, box, ball):
-        ev = []; b = ball["xy"]; ok = np.isfinite(b).all(); self.h.append((n, b.copy(), ball["z"], ball["air"], ball["seen"])); who, conf = None, 0.0
+        ev = []; b = ball["xy"]; self.crowd = int((np.linalg.norm(P - b, axis=1) < 2.5).sum()) if len(P) and np.isfinite(b).all() else 0; ok = np.isfinite(b).all(); self.h.append((n, b.copy(), ball["z"], ball["air"], ball["sure"])); who, conf = None, 0.0
         if ok and len(P):
             d = np.linalg.norm(P - b, axis=1); z = np.nan_to_num(ball["z"]); hd = np.zeros(len(P))
             # near his feet in the picture also counts: the ball may be off the ground
             if np.isfinite(ball["uv"]).all():
-                h = box[:, 3] - box[:, 1]; cx = (box[:, 0] + box[:, 2]) / 2; dx = np.abs(ball["uv"][0] - cx) / h; dy = (box[:, 3] - ball["uv"][1]) / h; inb = (dx < .45) & (dy > -.2) & (dy < 1.25); hd = np.where(inb & (dy > .72), dy, 0); d = np.where(inb & (np.abs(d) < 6), np.minimum(d, .5 + dx), d)
+                h = np.maximum(box[:, 3] - box[:, 1], 1e-3); cx = (box[:, 0] + box[:, 2]) / 2; dx = np.abs(ball["uv"][0] - cx) / h; dy = (box[:, 3] - ball["uv"][1]) / h; inb = (h > 5) & (dx < .45) & (dy > -.2) & (dy < 1.25); hd = np.where(inb & (dy > .72), dy, 0); d = np.where(inb & (np.abs(d) < 6), np.minimum(d, .5 + dx), d)
             k = int(np.argmin(d)); v = ball["v"]; sp = np.hypot(*v) if np.isfinite(v).all() else 0; pv = self.h[-3][1] if len(self.h) > 3 else b; rel = np.hypot(*(np.nan_to_num(v) - V[k])); near = d[k] < 1.35 and z < 2.4
-            if near and (rel < 7 or self._kink()): who = ids[k]; conf = float(np.exp(-d[k] / 2) * (.9 if ball["seen"] else .5)); info = dict(id=ids[k], team=int(team[k]), xy=P[k].copy(), head=bool(hd[k] > 0), n=n)
+            if near and (rel < 7 or self._kink()): who = ids[k]; conf = float(np.exp(-d[k] / 2) * (.9 if ball["sure"] else .5)); info = dict(id=ids[k], team=int(team[k]), xy=P[k].copy(), head=bool(hd[k] > 0), n=n)
         if who is not None:
             c = self.cur
             if c is None or c["id"] != who:
@@ -69,7 +73,7 @@ class Control:
             else: c["end"] = n; c["b"] = info["xy"]; c["b1"] = b.copy(); c["head"] &= info["head"]; self.pend = None
         if ok and ball["seen"] and (abs(b[0]) > 53.2 or abs(b[1]) > 34.8) and np.nan_to_num(ball["z"]) < 1.0:
             if not self.out and self.cur is not None and self.cur.get("live", True): ev += self._transfer(self.cur, None, n, b); ev.append(dict(kind="ball out", tick=n, id=None, team=None, x=float(b[0]), y=float(b[1]), conf=.7)); self.cur = None
-            self.out = True
+            self.out = True; self.t_out = n
         elif ok and abs(b[0]) < 52 and abs(b[1]) < 33.5: self.out = False
         self.events += ev; return who, conf, ev
 
@@ -91,6 +95,6 @@ class Control:
         elif L < 3 and t < .9: kind = "tackle"; out.append(dict(kind="tackle", tick=to["n"], id=to["id"], team=to["team"], x=float(to["xy"][0]), y=float(to["xy"][1]), conf=.5)); out.append(dict(base, kind="loss", conf=.6)); return out
         else: kind = "pass"
         if kind:
-            e = dict(base, kind=kind, to=to["id"] if to and to["team"] == c["team"] else None, taken_by=to["id"] if to else None, complete=bool(to and to["team"] == c["team"]), arrive=n, length=L, seconds=t, high=high > .5, high_conf=high, long=L > 30, one_touch=dur <= .5, header=c["head"], way=("forward", "sideways", "back")[int(direction(d, att))], conf=float(np.clip(.45 + .5 * seen, 0, 1))); out.append(e)
+            e = dict(base, kind=kind, to=to["id"] if to and to["team"] == c["team"] else None, taken_by=to["id"] if to else None, complete=bool(to and to["team"] == c["team"]), arrive=n, length=L, seconds=t, high=high > .5, high_conf=high, long=L > 30, one_touch=dur <= .5, header=c["head"], way=("forward", "sideways", "back")[int(direction(d, att))], conf=.5, seen=float(seen), touch=dur, since_out=(c["end"] - self.t_out) * DT, edge=float(min(52.5 - abs(c["b"][0]), 34 - abs(c["b"][1]))), crowd=self.crowd); w = CAL.get("pass_real"); e["conf"] = float(1 / (1 + np.exp(-np.dot(w, event_features(e))))) if w else float(np.clip(.45 + .5 * seen, 0, 1)); out.append(e)
             if not e["complete"] and kind == "pass" and to is not None: out.append(dict(base, kind="loss", tick=n, conf=e["conf"]))
         return out

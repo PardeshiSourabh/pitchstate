@@ -1,0 +1,9 @@
+.venv
+.git
+data
+matches
+weights
+out
+viewer/node_modules
+viewer/.next
+step0

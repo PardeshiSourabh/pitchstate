@@ -12,7 +12,7 @@ def load(path):
     z = np.load(path); c = {k: np.r_[0, np.cumsum(z[k + "_n"])] for k in KEYS}; D = {k: z[k] for k in KEYS}
     return z["tick"], [{k: D[k][c[k][i]:c[k][i + 1]] for k in KEYS} for i in range(len(z["tick"]))]
 if __name__ == "__main__":
-    m, what = sys.argv[1:3]; ball, face = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ("data/ball_v3.pt", "data/dir_v2.pt")
+    m, what = sys.argv[1:3]; ball, face = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ("data/ball_v4.pt", "data/dir_v4.pt")
     url = f"data/st2/mot/clips/{m}.mp4" if what == "clip" else f"data/st2/videos/{m}/{m}_panorama_1st_half.mp4"
     cal = Calibration.load(f"data/cams/{m}.npz"); P = Perceiver(cal, ball, face, "data/id_v1.pt"); T, O = [], []; t0 = time.time(); print(m, what, "strip", tuple(int(v) for v in P.roi), "tiles", len(P.tiles), "tile px", P.S, flush=True)
     for t in Source(url, P.roi):

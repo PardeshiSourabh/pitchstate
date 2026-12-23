@@ -1,0 +1,55 @@
+# docker compose up --build        (set MATCH and VIDEO_DIR in .env)
+name: pitchstate
+x-service: &service
+  restart: unless-stopped
+  environment: &env { REDIS_URL: "redis://redis:6379/0", MATCH: "${MATCH:-demo}", MATCH_DIR: /app/matches, WEIGHTS: /app/weights }
+  volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro"]
+  depends_on: { redis: { condition: service_healthy } }
+services:
+  redis:
+    image: redis:8.12.2-alpine
+    command: redis-server --save 30 1 --appendonly yes --maxmemory 2gb --maxmemory-policy noeviction
+    restart: unless-stopped
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+  perceive:
+    <<: *service
+    build: { context: ., target: gpu }
+    command: python -m services.perceive
+    mem_limit: 5g
+    volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro", "${VIDEO_DIR:-./video}:/video:ro", "${HOME}/.cache/roboflow/models:/home/app/.cache/roboflow/models:ro"]
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu, video] }] } } }
+  state: { <<: *service, build: { context: ., target: core }, command: python -m services.state, mem_limit: 1g }
+  predict: { <<: *service, build: { context: ., target: core }, command: python -m services.predict, mem_limit: 1500m }
+  record:
+    <<: *service
+    build: { context: ., target: core }
+    command: python -m services.record
+    mem_limit: 1g
+    environment: { <<: *env, OUT: /app/out }
+    volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro", "out:/app/out"]
+  api:
+    <<: *service
+    build: { context: ., target: core }
+    command: uvicorn services.api:app --host 0.0.0.0 --port 8100
+    mem_limit: 1g
+    ports: ["127.0.0.1:8100:8100"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/healthz', timeout=2)"], interval: 10s, timeout: 4s, retries: 6 }
+  viewer:
+    build: ./viewer
+    restart: unless-stopped
+    mem_limit: 512m
+    ports: ["127.0.0.1:3100:3100"]
+    depends_on: { api: { condition: service_healthy } }
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    volumes: ["./deploy/prometheus:/etc/prometheus:ro"]
+    ports: ["127.0.0.1:9190:9090"]
+  grafana:
+    image: grafana/grafana:13.3.1
+    restart: unless-stopped
+    environment: { GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer, GF_ANALYTICS_REPORTING_ENABLED: "false", GF_ANALYTICS_CHECK_FOR_UPDATES: "false" }
+    volumes: ["./deploy/grafana/provisioning:/etc/grafana/provisioning:ro", "./deploy/grafana/dashboards:/dashboards:ro"]
+    ports: ["127.0.0.1:3101:3000"]
+volumes: { redis: {}, out: {} }

@@ -1,0 +1,20 @@
+# Two images from one file: "core" for everything that runs on the processor, "gpu" for reading the video.
+FROM python:3.12-slim AS base
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+RUN useradd --create-home app && mkdir -p /app/out && chown app /app/out
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+FROM base AS core
+RUN pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+COPY pitchstate pitchstate
+COPY services services
+USER app
+
+FROM base AS gpu
+COPY requirements-gpu.txt .
+RUN pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132 && pip install -r requirements-gpu.txt
+COPY pitchstate pitchstate
+COPY services services
+USER app

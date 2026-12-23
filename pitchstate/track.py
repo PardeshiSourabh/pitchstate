@@ -125,14 +125,15 @@ class People:
 
 class Ball:
     """Pick the most believable path through the ball finder's guesses, then ask whether the ball is in the air."""
-    def __init__(self, cal, gain=1.25, unseen=0.0):
-        self.cal = cal; self.C = deque(maxlen=LAG + 1); self.S = deque(maxlen=LAG + 1); self.B = deque(maxlen=LAG + 1); self.cell = {}; self.t = 0; self.out = deque(maxlen=26); self.gain, self.un = gain, unseen
+    SURE = .75      # above this, every sighting checked by eye was the ball
+    def __init__(self, cal, gain=1.25, unseen=0.0, bar=.45):
+        self.bar = bar; self.cal = cal; self.C = deque(maxlen=LAG + 1); self.S = deque(maxlen=LAG + 1); self.B = deque(maxlen=LAG + 1); self.cell = {}; self.t = 0; self.out = deque(maxlen=26); self.gain, self.un = gain, unseen
     def _static(self, u):
         a, b = int(u[0] // 10), int(u[1] // 10); return sum(self.cell.get((a + i, b + j), 0) for i in (-1, 0, 1) for j in (-1, 0, 1))
     def step(self, cand):
         """cand rows: pixel x, y, score, ground x, y. Returns the ball LAG ticks ago, or None at the start."""
         self.t += 1; c = cand[np.isfinite(cand).all(1)] if len(cand) else np.zeros((0, 5)); L = np.vstack([[np.nan] * 2 + [0] + [np.nan] * 2, c]).astype(float)
-        st = np.array([0] + [self._static(u) for u in L[1:, :2]]); u = self.gain * L[:, 2] - .28 - .02 * np.clip(st - 25, 0, 60); u[0] = self.un
+        st = np.array([0] + [self._static(u) for u in L[1:, :2]]); u = self.gain * L[:, 2] - self.bar - .02 * np.clip(st - 25, 0, 60); u[0] = self.un
         for q in {(int(a // 10), int(b // 10)) for a, b in L[1:, :2]}: self.cell[q] = self.cell.get(q, 0) + 1
         if self.t % 10 == 0: self.cell = {a: b * .985 for a, b in self.cell.items() if b > .3}      # forget over about a minute
         if not self.S: self.S.append(u); self.B.append(np.zeros(len(u), int))
@@ -147,7 +148,9 @@ class Ball:
         path = path[::-1]; self.out.append(path[0]); return self._describe(path)
 
     def _describe(self, future):
-        past = list(self.out)[:-1][-7:]; Z = np.array(past + future); t = (np.arange(len(Z)) - len(past)) * DT; ok = np.isfinite(Z[:, 0]); r = dict(uv=future[0][:2], score=float(future[0][2]), seen=bool(np.isfinite(future[0][0])), xy=np.full(2, np.nan), v=np.full(2, np.nan), z=np.nan, air=np.nan, err=np.nan)
+        past = list(self.out)[:-1][-7:]; Z = np.array(past + future); t = (np.arange(len(Z)) - len(past)) * DT; ok = np.isfinite(Z[:, 0]); r = dict(uv=future[0][:2], score=float(future[0][2]), seen=bool(np.isfinite(future[0][0])), sure=False, xy=np.full(2, np.nan), v=np.full(2, np.nan), z=np.nan, air=np.nan, err=np.nan)
+        # sure: a strong sighting, or a fair one with strong sightings close by in time
+        w = Z[max(0, len(past) - 2) : len(past) + 3, 2]; r["sure"] = r["seen"] and (r["score"] >= self.SURE or (r["score"] >= .5 and (w >= self.SURE).sum() >= 2))
         if ok.sum() < 3 or not ok[(t > -.35) & (t < .35)].any(): return r
         A = Z[:, 3:5]; near = ok & (np.abs(t) < .35); r["xy"] = future[0][3:5].copy() if r["seen"] else np.array([np.interp(0, t[ok], A[ok, i]) for i in (0, 1)])
         if near.sum() >= 2: c = np.polyfit(t[near], A[near], 1); r["v"] = c[0]
