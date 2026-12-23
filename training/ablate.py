@@ -26,7 +26,7 @@ def diff(a, b, D, key, rng):
 if __name__ == "__main__":
     t0 = time.time(); L = load(files("labels")); V = uniq(load(files("video"))); F = uniq(load(files("labelsface"))); print("questions: labelled", len(L["y"]), "| video", len(V["y"]), {int(m): int((V["m"] == m).sum()) for m in np.unique(V["m"])})
     if sys.argv[1] == "final":
-        no = lambda D: ~np.isin(D["m"], TE); use = S3 if len(sys.argv) > 2 and sys.argv[2] == "body" else S2; nets = []
+        no = lambda D: ~np.isin(D["m"], TE); use = BASE; nets = []               # the comparison found no gain from the other fields, so the simplest model ships
         for s in range(4): n = train(sub(L, no(L)), use, seed=s); nets.append(train(cat(sub(V, no(V)), sub(F, no(F))), use, epochs=5, seed=s, net=n, lr=3e-4))
         save(nets, "weights/play.pt"); te = ~no(V); D = sub(V, te); r = score(D, *predict(nets, D)); print("shipped model, two unseen matches:", {k: round(float(np.nanmean(v)), 3) for k, v in r.items()}); sys.exit()
     R = {k: [] for k in ("nearest open teammate", "video: positions and speed", "video: + pressure and options", "video: + body direction", "labels: positions and speed", "labels: + pressure and options", "labels: + body direction")}; order = []

@@ -2,9 +2,9 @@
 
 Pitchstate watches a football match on video and writes down, ten times a second, what each player could see and do: where they are, which way their body faces, which side the pressure comes from, which passes are open. From that it predicts every player's next play, not only the one on the ball.
 
-Public football datasets stop at positions and events. The fields that explain a decision are missing, so models keep being trained on the same thin data. Pitchstate makes those fields from ordinary video, and marks every value as **measured**, **estimated** or **unknown**, with a confidence that has been checked against labels.
+Public football datasets mostly stop at positions and events. Pitchstate makes the missing fields from ordinary video, live, and marks every value as **measured**, **estimated** or **unknown**, with a confidence that has been compared with labels.
 
-<!-- picture -->
+The project began with a belief: that body direction, pressure and open lanes are what next-play models lack. Tested on 9,559 real decisions, **they added nothing** beyond position and speed. That result is below, along with what does work.
 
 ## What It Records
 
@@ -21,7 +21,75 @@ Every column is described in [docs/data-format.md](docs/data-format.md).
 
 ## Results
 
-<!-- results -->
+Accuracy is measured on two matches that no network was trained or tuned on. The first uses the same camera as most training matches; the second uses a different camera with a softer picture.
+
+### Live Speed
+
+One full 45-minute half, played at true speed through every stage on an RTX 4070 Ti SUPER:
+
+| | |
+|---|---|
+| Updates delivered | 27,043 of 27,043, ten a second |
+| Typical delay | 0.66 s, of which 0.6 s is deliberate |
+| Slowest 5% | 0.69 s or more |
+| Longest delay | 0.78 s |
+| Graphics memory | 2.1 GB |
+
+That run used a smaller stand-in for the prediction model. The model that ships was checked live for one minute, at the same speed and delay.
+
+In a separate run all four stages were killed, one at a time, and restarted. Every moment was saved once, and the 10 seconds the video reader missed were marked as a gap. Right after a restart the feed was up to 11 seconds behind until it caught up.
+
+### Positions, Names and the Ball
+
+| | Unseen match, same camera | Unseen match, different camera |
+|---|---|---|
+| Someone tracked within 2 m of each player | 99.3% | 97.3% |
+| Typical position error | 0.17 m | 0.21 m |
+| Right name on the player | 83% | 61% |
+| Right team | 97% | 91% |
+| Ball sightings called "measured" that were the ball, checked by eye | 46 of 46 | 46 of 46 |
+
+These come from 4-minute clips with hand-checked boxes. Position error counts players with the right name. Over the full 45-minute half of the first match, scored against the dataset's less exact positions, the typical error is 0.44 m and names are right 76% of the time. Against the dataset's positions exactly as supplied, without correcting their offset, it is 1.7 m on that half and 3.6 m on the second match's clip.
+
+### Events
+
+Passes on the full unseen half, 511 labelled:
+
+| Keep passes with a confidence over | Labelled passes found | Reported passes that were real |
+|---|---|---|
+| 0 | 86% | 35% |
+| 0.3 | 68% | 61% |
+| 0.5 | 59% | 74% |
+
+Tackles, shots, lost balls and ball out of play are mostly wrong. Their confidences say so, and the viewer hides them.
+
+### When It Says It Is Sure
+
+Values given at least 90% confidence, on the full unseen half (first match) and the clip (second match):
+
+| | Said | Right, same camera | Right, different camera |
+|---|---|---|---|
+| Position within 1 m | 96% | 90% | 90% |
+| Name | 95% | 91% | 82% |
+| Body direction within 30°, fast runners | 95% | 96% | 96% |
+| Pass is real | 93% | 100% of 48 | too few |
+
+### Next Play
+
+Each of ten matches was predicted by models that never saw it. Every question is asked 0.6 seconds early.
+
+| What the model is told | Right play | Right receiver | Receiver in top three |
+|---|---|---|---|
+| Rule: the most common play, to the nearest open teammate | 32.0% | 25.7% | 67.7% |
+| Positions and speed, from video | **47.8%** | **46.2%** | **80.3%** |
+| The same, plus pressure and options | 47.7% | 46.4% | 80.5% |
+| The same, plus body direction | 47.5% | 46.6% | 80.2% |
+| Positions and speed from the dataset's labels | 49.8% | 47.1% | 80.4% |
+
+- **Prediction from live video works.** It beats the simple rule by 16 points on the play and 21 on the receiver, and comes within 2 points of using the dataset's own positions.
+- **The new fields did not help.** From positions and speed to all the new fields, the change is −0.3 points on the play (95% range −0.9 to +0.3) and +0.4 on the receiver (−0.9 to +1.7).
+
+Pressure and options are worked out from positions, so the network may already find them by itself. Body direction is new information, but it is unknown or unsure for many standing players, which may hide a small effect. The model that ships uses positions and speed only.
 
 ## How It Works
 
@@ -61,7 +129,7 @@ docker compose up --build
 | API documentation | http://127.0.0.1:8100/docs |
 | Dashboards | http://127.0.0.1:3101 |
 
-A match is a folder in `matches/` with a line-up, a calibration and the video's location; `training/make_match.py` writes one from the dataset. The footage is not included: accept its terms at [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) and download it with your own account.
+A match is a folder in `matches/` with a line-up, a calibration and the video's location; `training/make_match.py` writes one from the dataset. Trained weights go in `weights/` and are not in the repository. The footage is not included: accept its terms at [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) and download it with your own account.
 
 ```bash
 python -m pytest                          # tests, no video or graphics card needed
@@ -73,7 +141,12 @@ python eval/live_run.py MATCH 240 --break # kill and restart every stage during 
 
 ## Limits
 
-<!-- limits -->
+- **Fixed camera only.** The whole pitch must stay in view. Television footage, with cuts and moving cameras, is not supported.
+- **The line-up is given.** Names, shirt numbers and starting positions are supplied before the match, and substitutions are not handled.
+- **Names drift** when players bunch together, most of all with an unfamiliar camera.
+- **Body direction has no hand-labelled score yet.** The figures above use running players, whose direction is known from their movement. Standing players are harder.
+- **University matches, two of them held out.** Results for professional football may differ.
+- **Physical strength cannot be seen,** so it is not reported.
 
 ## Credit
 
