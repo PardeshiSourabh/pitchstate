@@ -15,8 +15,9 @@ def main():
         for j, (i, s) in enumerate(ms):
             last = i
             if s.get("end"): bus.send(f"play:{MATCH}", dict(end=True, src=i.decode())); continue
-            if len(ms) - j > 20 and j % 3: skip.inc(); continue
-            a = time.perf_counter(); r = play_inputs(s, gk); out = dict(tick=s["tick"], src=i.decode(), ids=s["id"])
+            hurry = len(ms) - j > 20 and j % 3 > 0                    # behind: pass the state on without a prediction, so nothing is lost downstream
+            if hurry: skip.inc()
+            a = time.perf_counter(); r = None if hurry else play_inputs(s, gk); out = dict(tick=s["tick"], src=i.decode(), ids=s["id"])
             if r is not None:
                 with torch.inference_mode(): o = [n(*r) for n in nets]
                 P, T, Q = (torch.stack(x).mean(0).numpy() for x in ([k[0].softmax(1) for k in o], [k[1].softmax(1) for k in o], [k[2].sigmoid() for k in o])); out |= dict(play=P.astype(np.float32), to=T[:, : len(s["id"])].astype(np.float32), quick=Q.astype(np.float32))
