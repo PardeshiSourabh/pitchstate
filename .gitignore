@@ -13,3 +13,4 @@ weights/
 .terraform/
 *.tfstate*
 *.tfvars
+.env
