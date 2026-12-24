@@ -1,4 +1,9 @@
+# Everything the tests need. Python 3.12 or newer, no graphics card.
+--extra-index-url https://download.pytorch.org/whl/cpu
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0
 scikit-learn==1.10.0
+av==19.1.0
+torch==2.16.0
+torchvision==0.29.2
