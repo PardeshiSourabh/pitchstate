@@ -1,8 +1,8 @@
 """Will a pass arrive? Asked for each teammate, from what is known 0.6 s before the pass is played.
 
 Every teammate has a chance of being picked and a chance that the ball gets to them. Both are learned together from
-labelled passes in open play. Nobody knows who a failed pass was meant for, so there every teammate stays possible, each
-as much as they were likely to be picked. How well it works, and what is not known yet: docs/ideas/score-every-option.md.
+labelled passes in open play. Most labels do not say who a failed pass was meant for, so there every teammate stays
+possible, each as much as they were likely to be picked. How well it works, and what is not known yet: docs/ideas/score-every-option.md.
 
 Each match is judged by what was learned from the other seven. The two test matches are refused.
 """

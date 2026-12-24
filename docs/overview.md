@@ -38,7 +38,7 @@ SoccerTrack v2: ten full university matches, 25 frames a second, CC BY 4.0. Play
 - 33,140 questions from the dataset's own labels, and 9,559 with inputs read from video by this system.
 - Split: train 117092, 118575, 118576, 118577, 118578, 128058. Tuning 117093, 132877. Test 128057, 132831.
 - Also available and **not used by the model**: every earlier pass, duel, foul, shot and goal with its player; passing pairs; the score; the clock; distance run and sprints; each player's listed position (GK, CB, LB, CM, RM, CF and so on); match dates; 58 players who appear in two or more of the ten matches.
-- Every pass label names the zone it began and ended in, such as `From8To15`: 18 zones, six along the pitch and three across. A failed pass does not say who it was meant for.
+- Every pass label names the zone it began and ended in, such as `From8To15`: 18 zones, six along the pitch and three across. For 204 of 1,355 failed passes a label names the teammate, mostly one who did reach the ball and then lost the duel. The others do not say who the pass was meant for.
 - Not available: player ability ratings, height, weight, preferred foot as a listed field, coach instructions, league table.
 
 ## Results So Far
