@@ -110,6 +110,6 @@ Found by an outside review and confirmed on the labels or in the code. The publi
 
 - The model is told "has the ball" at arrival, although its input is from 0.6 s earlier, when the ball was within 1.5 m of the player in only 5% of labelled cases and 7% of video cases.
 - "Through" can only be a completed pass; the same ball cut out is called something else. Whether a pass arrives is never predicted.
-- The "before" and "arrival" questions always share one answer, so there are far fewer independent examples than questions.
-- The two test matches were part of the comparison that chose the shipped model, so they are no longer a clean test.
+- The "before" and "arrival" questions always share one answer, so there are far fewer independent examples than questions: 13,094 about the receiver come from 6,483 spells on the ball. The ranges in `docs/ideas/` treat a whole match as one example, so they allow for this. The ranges in the README count each minute as one and are too narrow. `training/ablate.py` now counts whole matches as well (`eval/ranges.py`).
+- The two test matches were part of the comparison that chose the shipped model, so they are no longer a clean test. Since then neither the comparison nor `training/moments.py` reads them; only `ablate.py final test` does.
 - `training/history.py` is for showing facts to a person. It reads up to the moment itself and must not feed a model.

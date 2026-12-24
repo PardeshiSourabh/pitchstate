@@ -28,14 +28,14 @@ The recorded half has 278 receptions where a player took two touches or more and
 | Which way they face and run, where the ball came from, the nearest opponent, the goal, their place | 48% | 46° |
 | and the first touch | 55% | 39° |
 
-That gain of 7 points (2 to 13) comes almost entirely from those who play quickly:
+That gain of 7 points (2 to 12) comes almost entirely from those who play quickly:
 
 | Ball Sent Away | Receptions | Gain From the First Touch |
 |---|---|---|
 | Within 1.16 seconds | 108 | 14 points (5 to 23) |
-| Later | 170 | 3 points (−3 to 9) |
+| Later | 170 | 3 points (−4 to 9) |
 
-**So it is worth measuring, but today it comes too late to help the live prediction.** It takes up to half a second to see where the touch sent the ball, and the live system answers 0.66 seconds late. That makes 1.16 seconds, and by then most of the gain is gone. A quicker system would change this; see [Answer Sooner](answer-sooner.md). For a player's profile, or for looking back at a match, the delay does not matter.
+**So it is worth measuring, but today it comes too late to help the live prediction.** It takes up to half a second to see where the touch sent the ball, and the live system answers 0.66 seconds late. That makes 1.16 seconds, and by then most of the gain is gone. A quicker system would change this. With an answer after 0.26 seconds the first touch would be known 0.76 seconds after it happened. The ball is still there in 86% of these receptions, and the gain on those is 7 points (2 to 12). See [Answer Sooner](answer-sooner.md). For a player's profile, or for looking back at a match, the delay does not matter.
 
 What comes before the touch counts as well, on 306 to 316 receptions:
 

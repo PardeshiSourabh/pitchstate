@@ -35,9 +35,9 @@ Both checks use labelled positions from eight matches, 0.6 seconds before the qu
 |---|---|---|
 | Nearest open teammate | 24.0% | 63.9% |
 | A readable score with 81 numbers for each teammate | 43.8% | 77.2% |
-| The network that ships | 47.0% | 80.0% |
+| The network, with the design of the one that ships | 47.0% | 80.0% |
 
-The network wins by 3.2 points (2.4 to 4.0). Giving it the readable numbers on top changes nothing, and neither does telling it who the ball came from. So it keeps this column. The readable numbers are there for people. They do not explain the network's score, but they show when it is odd. Time and room say most: without them, the readable score finds the receiver 9 points less often.
+The network wins by 3.2 points (2.1 to 4.3), in all eight matches. Giving it the readable numbers on top changes nothing, and neither does telling it who the ball came from. So it keeps this column. Both were also told whether the ball was still on its way or just arriving, which a live system cannot know. Both have to lose that, and the comparison has to be run again. The readable numbers are there for people. They do not explain the network's score, but they show when it is odd. Time and room say most: without them, the readable score finds the receiver 9 points less often.
 
 **Can the options tell whether a pass arrives? Yes.** On 7,793 passes in open play, of which 84% arrive:
 

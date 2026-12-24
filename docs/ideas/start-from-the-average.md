@@ -37,18 +37,18 @@ The check used 7,807 passes by 201 players, 57 of them in more than one match. E
 | The player's own percentage so far | 11.4% more surprise | 1.5% more | 3.6% more |
 | The average, moved by the learned amount | 0.6% less | 2.6% less | 0.8% less |
 
-The other habits look alike. A player's own percentage guesses clearly worse than the average for four of the six, and no better for the other two. The learned amount beats the average for all six, by 0.8 to 2.9%. So the plain percentages found in match statistics say less about a player's next play than the average of their position does.
+The other habits look alike. A player's own percentage guesses clearly worse than the average for four of the six, and no better for the other two. The learned amount does better than the average for all six, by 0.8 to 2.9%. For four of them that is clear when whole matches are compared: playing it forward, passing quickly, whether a pass arrives, and whether it arrives under pressure. For the two about long passes it could still be chance. So the plain percentages found in match statistics say less about a player's next play than the average of their position does.
 
 **Do players really differ?**
 
-| Habit | Average | Two Players in Three Are Between | Half Known After | Less Surprise From Other Matches Alone |
+| Habit | Average | Two Players in Three Are Between | Half Known After | Less Surprise From Other Matches Alone, and in How Many Matches |
 |---|---|---|---|---|
-| Plays it forward | 42% | 34% and 51% | 35 passes | 0.6% (0.0 to 1.4%) |
-| Plays it long | 11% | 8% and 15% | 89 passes | 0.7% (−0.3 to 1.6%) |
-| Passes within 1.5 s of getting the ball | 58% | 50% and 66% | 36 passes | 0.0% (−0.8 to 0.9%) |
-| The pass arrives | 84% | 77% and 89% | 36 passes | 1.4% (0.4 to 2.4%) |
-| It arrives with an opponent within 3 m | 79% | 70% and 86% | 26 passes | 1.2% (−0.4 to 3.0%) |
-| It arrives when played long | 56% | 42% and 69% | 13 long passes | 2.7% (−1.5 to 7.2%) |
+| Plays it forward | 42% | 34% and 51% | 35 passes | 0.6% (−0.1 to 1.4%), 6 of 8 |
+| Plays it long | 11% | 8% and 15% | 89 passes | 0.7% (−0.6 to 2.0%), 4 of 8 |
+| Passes within 1.5 s of getting the ball | 58% | 50% and 66% | 36 passes | 0.0% (−0.7 to 0.8%), 6 of 8 |
+| The pass arrives | 84% | 77% and 89% | 36 passes | 1.4% (−0.1 to 2.8%), 6 of 8 |
+| It arrives with an opponent within 3 m | 79% | 70% and 86% | 26 passes | 1.2% (−0.8 to 3.3%), 4 of 8 |
+| It arrives when played long | 56% | 42% and 69% | 13 long passes | 2.7% (−2.9 to 8.3%), 4 of 6 |
 
 "Between" already allows for position, place on the pitch and the opponents nearby. Handing the same passes to random players in the same position and match gives spreads about a third as wide, so these are real differences.
 
@@ -56,15 +56,15 @@ The other habits look alike. A player's own percentage guesses clearly worse tha
 
 | Question | The Best Guess So Far | With the Player's Own Record | With Another Player's Record |
 |---|---|---|---|
-| Who gets the ball, asked as it arrives | The network that ships | 0.5% less surprise (−0.1 to 1.1%) | No change |
-| Who gets the ball, asked while they keep it | The network that ships | 0.9% less (0.5 to 1.3%) | No change |
-| Does the pass arrive? | [The options](score-every-option.md) | 1.2% less (0.5 to 2.1%) | 0.8% more |
+| Who gets the ball, asked as it arrives | A network with the design of the one that ships | 0.5% less surprise (−0.3 to 1.3%) | No change |
+| Who gets the ball, asked while they keep it | The same | 0.9% less (0.4 to 1.4%) | No change |
+| Does the pass arrive? | [The options](score-every-option.md) | 1.2% less (0.0 to 2.5%) | 0.7% more |
 
 What the checks taught:
 
 - **It is about the person, and it is small.** Somebody else's record does not help, so the gain is real. But even a perfect profile would take only about 2 to 6% off the surprise for one of these habits, because most of what happens to a single pass is not down to who plays it. Profiles are worth having for what they say about a player. They will not transform the prediction by themselves.
-- **There is a step in between: the team.** The rest of the team's record on the day takes 1.0% (0.4 to 1.7%) off the surprise about whether a pass arrives. The player's own record takes another 0.6% (0.1 to 1.3%) off that. So start from everybody, move to the team, then to the person.
-- **Skill carries over better than choice.** Whether passes arrive is the only habit that clearly helps in another match. How quickly a player releases the ball does not carry over at all. How much to carry over has to be learned for each habit.
+- **A step for the team is not shown yet.** The rest of the team's record on the day takes 1.0% off the surprise about whether a pass arrives, but only in 4 of 8 matches (−0.8 to 2.9%). The player's own record helps beyond it, by 0.6% in 7 of 8 (0.3 to 1.0%). So the way from everybody to the person can pass through the team, but how far to move for the team has to be learned as well, and it may come out as nothing.
+- **Skill may carry over better than choice.** Whether passes arrive comes closest to helping in another match. How quickly a player releases the ball does not carry over at all. But none of the six is certain when whole matches are compared, and arriving under pressure helped in only 4 of 8. So how much to carry over has to be learned for each habit, not assumed from this split.
 - **Partners matter.** A good part of the gain in guessing the receiver comes from who a player has tended to pass to.
 
 It would count against the idea if the gain did not grow with more matches for each player, or if the learned amount stopped beating the average for any of the six.

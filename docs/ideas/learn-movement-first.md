@@ -40,9 +40,9 @@ If players moved on their own, there would be nothing shared to learn. The check
 | and everybody else | 1.19 m | 4.81 m | 8.42 m |
 | and the last five seconds | 1.13 m | 4.60 m | 8.17 m |
 
-The ball and the others explain 13% (12 to 14%) of what a player's own movement leaves open after 3 seconds, and the last five seconds bring that to 20% (19 to 22%). There is something to learn.
+The ball and the others explain 13% (11 to 15%) of what a player's own movement leaves open after 3 seconds, and the last five seconds bring that to 20% (18 to 22%). There is something to learn.
 
-**Does it help to guess the next pass? Not in a simple form.** Plain numbers for how both teams stand and move, and for how the attack has gone so far, make the [readable score](score-every-option.md) a little better: 1.4% (0.8 to 2.0%) and 0.6% (0.2 to 0.9%) less surprise. On top of the network that ships they add nothing (within 0.1% either way). It sees where all 22 players are and how fast they move, and that already holds most of what the last seconds did.
+**Does it help to guess the next pass? Not in a simple form.** Plain numbers for how both teams stand and move, and for how the attack has gone so far, make the [readable score](score-every-option.md) a little better: 1.3% (0.5 to 2.2%) and 0.6% (0.1 to 1.0%) less surprise. On top of a network with the design of the one that ships they add nothing (within 0.1% either way). It sees where all 22 players are and how fast they move, and that already holds most of what the last seconds did.
 
 So there are two reasons to want this, and they should be judged separately. One is to guess better, and then it has to find what those plain numbers miss. The other is to describe how a team plays, which is worth having even if it never improves a guess.
 

@@ -33,7 +33,7 @@ The idea is to give two answers: a quick one for the prediction, after 0.2 secon
 
 Players hardly suffer. The ball does: one time in fifteen, a quick answer puts it somewhere else, or does not know. The last column counts only moments where the careful answer was sure.
 
-**Does the prediction get better? Yes.** The network that ships was trained again on labelled positions, with each match judged by the other seven, on 26,262 questions:
+**Does the prediction get better? Yes.** A network with the design of the one that ships, given pressure and passing lanes as well, was trained again on labelled positions, with each match judged by the other seven, on 26,262 questions:
 
 | Known Before the Question | Right Play | Right Receiver | Receiver in the Top Three |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Players hardly suffer. The ball does: one time in fifteen, a quick answer puts i
 | 0.2 s | 49.8% | 49.8% | 82.5% |
 | Nothing missing | 50.4% | 52.0% | 83.4% |
 
-With 0.2 seconds the receiver is right 2.8 points more often (2.4 to 3.3) and the play 1.3 points (1.1 to 1.6). In surprise, that is 5.5% less about the receiver, against 0.5 to 0.9% for knowing the player's own history. Nothing else tried so far comes close.
+With 0.2 seconds the receiver is right 2.8 points more often (2.2 to 3.4) and the play 1.3 points (1.0 to 1.7), both in all eight matches. In surprise, that is 5.5% less about the receiver, against 0.5 to 0.9% for knowing the player's own history. Nothing else tried so far comes close.
 
 **Does it hold with positions read from video? Yes, for the receiver.** What the networks saw in the same eight matches was run through the tracker twice, once with each wait, and the prediction was taught and judged on the results. The bar, set before looking, was 1 point for the receiver.
 
@@ -51,15 +51,16 @@ With 0.2 seconds the receiver is right 2.8 points more often (2.4 to 3.3) and th
 | 0.6 s, as today | 47.7% | 45.8% | 80.1% |
 | 0.2 s | 48.2% | 47.6% | 82.0% |
 
-The receiver gains 1.9 points (0.9 to 2.7) on 3,536 questions. The play gains 0.5 on 7,630, which could be chance (−0.3 to 1.3).
+The receiver gains 1.9 points (0.6 to 3.1) on 3,536 questions, in 7 of 8 matches. The play gains 0.5 on 7,630, which could be chance (−0.6 to 1.6).
 
 It would count against the idea if the receiver gained less than 1 point on matches nobody has used, or if people found the quicker answers too restless to follow.
 
 ## 6. What Could Fool Us
 
-- **The pass is already on its way.** The shorter the wait, the more questions are asked while the leg is swinging. That is part of the gain, but not all of it. Without the passes played within a quarter of a second of the question, 1.4 points are left on video (0.4 to 2.3) and 2.8 on labels (2.3 to 3.2).
+- **The pass is already on its way.** The shorter the wait, the more questions are asked while the leg is swinging. That is part of the gain, but not all of it. Without the passes played within a quarter of a second of the question, 1.4 points are left on video (0.2 to 2.7) and 2.8 on labels (2.2 to 3.4).
 - **Labels are smoother than video** and may hold a little of what comes next. That is why the smaller gain on video is the one to believe.
-- **Familiar matches.** Six of the eight also taught the networks that find people and the ball. On a new match the ball is harder to find, and a quick answer may suffer more.
+- **The network was told too much.** As the ball arrives it was told that the player already has it, with either wait. The live system does not know that yet. The comparison has to be run again without it.
+- **Familiar matches.** Six of the eight also taught the networks that find people and the ball. On a new match the ball is harder to find, and a quick answer may suffer more. The other two gain 2.8 points, but they hold only 176 questions, so the true gain there could be anything from −3 to +9. They need a recorded half each before they can say anything.
 - **Quick answers flicker.** A name or the ball may jump and be put right 0.4 seconds later. The page should show the careful picture and take only the prediction from the quick one.
 
 ## What It Would Take

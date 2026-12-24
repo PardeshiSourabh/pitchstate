@@ -1,5 +1,6 @@
-"""Precompute model inputs. Sources: labels (all ten matches), video (what the live system produced), and labels
-with the video's body direction added. Usage: play_inputs.py labels | video [MATCH:clip|half ...]"""
+"""Precompute model inputs. Sources: labels, video (what the live system produced), and labels with the video's body
+direction added. The two test matches are left out of `labels` unless `tests` is added.
+Usage: play_inputs.py labels [tests] | video [MATCH:clip|half ...]"""
 import sys, glob, json, numpy as np
 from multiprocessing import Pool
 from scipy.optimize import linear_sum_assignment as lsa
@@ -48,7 +49,8 @@ def from_video(a):
     pack(A, f"data/pd_labelsface_{m}_{what}.npz"); pack(B, f"data/pd_video_{m}_{what}.npz"); return m, what, len(A), "of", int(((D["q"][:, 0] - st >= 0) & (D["q"][:, 0] - st < len(Tr))).sum())
 if __name__ == "__main__":
     if sys.argv[1] == "labels":
-        with Pool(5) as p: print(sum(p.imap(from_labels, [tuple(f.split("/")[-1][6:-4].split("_")) for f in sorted(glob.glob("data/plays_*.npz"))])), "questions ready")
+        from training.train_play import allowed
+        with Pool(5) as p: print(sum(p.imap(from_labels, [tuple(f.split("/")[-1][6:-4].split("_")) for f in allowed(sorted(glob.glob("data/plays_*.npz")), "tests" in sys.argv[2:])])), "questions ready")
     else:
         with Pool(4) as p:
             for r in p.imap_unordered(from_video, [tuple(a.split(":")) for a in sys.argv[2:]]): print(*r, flush=True)

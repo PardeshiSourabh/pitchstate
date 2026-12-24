@@ -1,6 +1,6 @@
 """Pick decisions the position model did not expect, and cut a clip of each. moments.py MATCH HALF look          shows close-ups of the candidates, to check who is marked
 moments.py MATCH HALF cut 0,3,7     cuts clips of the ones that passed
-The match is left out of training. Nothing new is fitted: this only finds moments worth a person's explanation."""
+The match is left out of training, and so are the two test matches. Nothing new is fitted: this only finds moments worth a person's explanation."""
 import json, sys
 from pathlib import Path
 import av, cv2, numpy as np
@@ -9,8 +9,9 @@ from pitchstate.features import BASE
 from pitchstate.predict import PLAYS
 from training.history import Match, context, way
 from training.play_inputs import match_data
-from training.train_play import load, predict, sub, train
+from training.train_play import TE, load, predict, sub, train
 m, h = int(sys.argv[1]), int(sys.argv[2]); OUT = Path("data/moments"); OUT.mkdir(exist_ok=True); import glob
+if m in TE: sys.exit(f"{m} is a test match and is not read here")
 L = load(sorted(glob.glob("data/pd_labels_*.npz"))); te = (L["m"] == m) & (L["h"] == h); nets = [train(sub(L, L["m"] != m), BASE, epochs=10, seed=s) for s in range(3)]; D = sub(L, te); P, R = (x.cpu().numpy() for x in predict(nets, D)); y = D["y"].cpu().numpy(); q = D["q"]; who = np.load(f"data/pd_labels_{m}_{h}.npz")["who"]
 M = Match(m); att = np.load(f"data/plays_{m}_{h}.npz")["att"]; ids = M.ids[h]; shirt = M.H[h]["shirt"]; S = np.load(f"data/state_{m}_half.npz"); at = {int(t): i for i, t in enumerate(S["tick"])}; LD = match_data(m, h); cal = Calibration.load(f"data/cams/{m}.npz"); side = lambda j: ("Home", "Away")[int(M.H[h]["team"][j])]; name = lambda j: f"{side(j)} {int(shirt[j])}"
 def spot(f, j):
