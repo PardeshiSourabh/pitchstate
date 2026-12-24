@@ -2,6 +2,13 @@
 
 Pitchstate watches a football match on video and writes down, ten times a second, what each player could see and do: where they are, which way their body faces, which side the pressure comes from, which passes are open. From that it predicts every player's next play, not only the one on the ball.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/demo-still.jpg">
+  <img src="docs/media/demo.webp" width="968" alt="A football pitch from the side, with a ring and a shirt number under every player and a circle around the ball. Below it, a map of the pitch with lines from the player on the ball to the likeliest receivers, and those receivers with their chances. Four passes are played, and each joins a list with the forecast made 0.6 seconds before it.">
+</picture>
+
+Twelve seconds of a match that no network learned from. They were chosen for having the most passes, before anyone looked at the forecasts. The player who got the ball was the first choice for two of the four passes and the second choice for the other two. There is also a [still picture](docs/media/demo-still.jpg). The film is from [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) ([CC BY 4.0](LICENSE-DATA.md)), cut out along the pitch lines and drawn on.
+
 Public football datasets mostly stop at positions and events. Pitchstate makes the missing fields from ordinary video, live, and marks every value as **measured**, **estimated** or **unknown**, with a confidence that has been compared with labels.
 
 The project began with a belief: that body direction, pressure and open lanes are what next-play models lack. Tested on 8,017 real decisions, **they added nothing** beyond position and speed. That result is below, along with what does work.
@@ -187,4 +194,4 @@ Footage and labels are from [SoccerTrack v2](https://huggingface.co/datasets/ato
 
 People are found with [RF-DETR](https://github.com/roboflow/rf-detr) (Apache 2.0).
 
-Code in this repository is under the [Apache 2.0](LICENSE) licence. The recorded minute and the trained networks are under [CC BY 4.0](LICENSE-DATA.md).
+Code in this repository is under the [Apache 2.0](LICENSE) licence. The recorded minute, the demo film and the trained networks are under [CC BY 4.0](LICENSE-DATA.md).
