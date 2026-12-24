@@ -183,4 +183,8 @@ The live speed above was measured with `eval/live_run.py`, which plays a match a
 
 ## Credit
 
-Footage and labels: [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The boxes, numbers and event labels are theirs; positions were corrected for a slowly varying offset before use. People are found with [RF-DETR](https://github.com/roboflow/rf-detr) (Apache 2.0). Code in this repository is under the [Apache 2.0](LICENSE) licence.
+Footage and labels are from [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) (release 1.2) by Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim and Keisuke Fujii, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The boxes, numbers and event labels are theirs; positions were corrected for a slowly varying offset before use. Please cite their paper, [SoccerTrack v2: A Full-Pitch Panoramic Video Dataset for Game State Reconstruction and Ball Action Spotting](https://arxiv.org/abs/2508.01802).
+
+People are found with [RF-DETR](https://github.com/roboflow/rf-detr) (Apache 2.0).
+
+Code in this repository is under the [Apache 2.0](LICENSE) licence. The recorded minute and the trained networks are under [CC BY 4.0](LICENSE-DATA.md).

@@ -94,4 +94,4 @@ One row per event.
 
 ## Source and Credit
 
-Data made from SoccerTrack v2 stays under its licence, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and must credit the [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) authors. Players appear only as a side and a shirt number.
+Data made from SoccerTrack v2 stays under its licence, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and must credit [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) by Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim and Keisuke Fujii ([paper](https://arxiv.org/abs/2508.01802)). [LICENSE-DATA.md](../LICENSE-DATA.md) has the wording. Players appear only as a side and a shirt number.
