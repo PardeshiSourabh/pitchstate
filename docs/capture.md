@@ -66,7 +66,7 @@ Checked on the first half of match 118576, on 2026-12-24, unless it says otherwi
 - **Shoulders** were the right way round in all 33 moments checked by eye. In 27 of those the player seemed to be moving the other way, so they were the hard ones.
 - **Hips** agree with the shoulders 99.5% of the time where both are sure.
 - **Which leg met the ball:** right in 90% of 29 moments checked by eye.
-- **Left or right foot, by the player's own body:** right in 87% of 30 receptions checked by eye, and in all 28 labelled shots. It says 82 to 85%, so it is slightly too modest.
+- **Left or right foot, by the player's own body:** right in all 28 labelled shots and in 87% of 30 receptions checked by eye. The clips below are the harder test, and there it was right in only 7 of 11. Until that is understood, treat a foot below 90% as unknown. The code does not do so yet.
 
 ### Touches and Receptions
 
@@ -96,12 +96,34 @@ The whole half holds 734 possible receptions, and 407 of them are at least 80% s
 - **How silence in the labels is counted.** At first only 81% of the surest receptions seemed right. Most of the others were moments the labels say nothing about. Of 23 such moments, rated 60% or more and looked at by eye, 19 were real, 2 were not and 2 were unclear. The labels sometimes leave a reception out or give it a second late. A touch now counts as right if the labels name the same player next, and is left out where they cannot tell. Over the whole half this decides 38 of 633 receptions. Without it, those rated 90% or more would be right in 91% instead of 97%.
 - **Who sent the ball.** A ball that rolls close past somebody was sometimes taken for their pass. A doubtful touch is now skipped if a likelier one came before it, and each passer has a chance of their own. Judged on parts of the half it was not fitted on, it says 51, 73, 85 and 95%, and is right in 60% of 10, 66% of 44, 89% of 53 and 95% of 219.
 
+### Twelve Clips, Judged on Film
+
+Drawn at random from the receptions rated surest, at most two for each player. Each film was compared by hand with the sentences written below it. Out of 72 sentences 58 were judged right or wrong, 5 could not be settled from the film, and 9 were left open.
+
+| What the Sentence Says | Right |
+|---|---|
+| First touch: who, and that they got the ball | 12 of 12 |
+| Where the ball went after it | 8 of 8 |
+| Pressure: who was close, and how they moved | 7 of 7 |
+| Weight of the pass | 9 of 10 |
+| How it came: from whom, and from which side | 7 of 10 |
+| What they used: which foot | 7 of 11 |
+| **All** | **50 of 58** |
+
+- **The foot** is right when it is sure and close to a coin toss when it is not: 5 of 5 that said 90% or more, 2 of 6 below that. By its own chances it should have had 9 or 10 of the 11 right.
+- **How it came** went wrong three times within one minute of play. One was a blocked shot that came off an opponent. In one the ball came from the left and not from the right. For the third no reason was given.
+- **Weight of the pass** went wrong once, where the linesman's flag was taken for the ball for a moment.
+- One note was no mistake in the football but one in the wording: the sentence said the ball had been lost on its way, and the film showed it followed all along.
+
+Twelve clips from one half are enough to find faults, not to put a number on how often they happen.
+
 ### Known Limits
 
 - **People are lost and found again.** In one minute a player is spread over 2.8 tracks on average, and the longest covers 72% of it. Inside a track, 94% of the frames belong to the same person. Profiles need names that hold for a whole half, so this is the next thing to mend.
 - **Light touches are missed** when they hardly change the ball's course.
 - **Hard shots blur the ball.** It is often lost for the first frames after a strike, and only 52% of labelled touches around shots were found.
 - **The live system puts the ball too far from the camera,** by 0.3 m at 20 m and 1.2 m at 80 m, because it treats the middle of the ball as a point on the ground. Reading a recording with `read(folder, cal=...)` corrects this. The live system does not yet.
+- **Other white things** are taken for the ball now and then. In one of the twelve clips it was the linesman's flag, only for a moment, but the weight of the pass came out wrong. The next round of teaching the ball finder should include such flags.
 - **Standing players** can be read as facing the wrong way.
 
 ## Faults in the Prediction So Far

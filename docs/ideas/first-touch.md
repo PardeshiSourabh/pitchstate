@@ -52,5 +52,5 @@ It would count against the idea if, on more recorded halves:
 
 - **One pass counted twice.** If a single roll of the ball is cut in two by mistake, the "first touch" and the "next ball" are the same ball, and of course they agree. That is not the whole story: where the ball was kept for 0.8 seconds or more and was still within 1.5 m after half a second, the gain is 8 points (3 to 14).
 - **Weak touches are missed.** A light touch that hardly changes the ball's course is not found, so what is called the first touch is sometimes the second.
-- **Which foot** is right in 87% of the receptions checked by eye, not all.
+- **Which foot** is often wrong when it is not sure. In twelve clips judged on film it was right in 7 of 11: in all 5 that said 90% or more, and in 2 of the other 6. When this is taken up again, a foot should count only at 90% or more and be called unknown below that. See [Recording a Match](../capture.md).
 - **One half, one camera.** Everything here comes from the first half of one match, and the smaller groups are small.
