@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+
+  # The first command in the README, and a look at what comes out at the end.
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose --profile sample up --build --detach --wait --wait-timeout 300 replay record viewer
+      - run: |
+          sleep 15
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://127.0.0.1:8100/api/matches/sample/state -o state.json
+          python3 -c "import json; p = json.load(open('state.json'))['players']; assert len(p) == 22 and any(x['next_play'] for x in p), p; print('22 players, each with a next play')"
+          curl -fsS http://127.0.0.1:3100 -o page.html
+          grep -q Pitchstate page.html
+      - if: failure()
+        run: docker compose --profile sample logs
