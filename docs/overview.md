@@ -38,6 +38,7 @@ SoccerTrack v2: ten full university matches, 25 frames a second, CC BY 4.0. Play
 - 33,140 questions from the dataset's own labels, and 9,559 with inputs read from video by this system.
 - Split: train 117092, 118575, 118576, 118577, 118578, 128058. Tuning 117093, 132877. Test 128057, 132831.
 - Also available and **not used by the model**: every earlier pass, duel, foul, shot and goal with its player; passing pairs; the score; the clock; distance run and sprints; each player's listed position (GK, CB, LB, CM, RM, CF and so on); match dates; 58 players who appear in two or more of the ten matches.
+- Every pass label names the zone it began and ended in, such as `From8To15`: 18 zones, six along the pitch and three across. A failed pass does not say who it was meant for.
 - Not available: player ability ratings, height, weight, preferred foot as a listed field, coach instructions, league table.
 
 ## Results So Far
@@ -56,23 +57,26 @@ Each match is predicted by models that never saw it, on the 9,559 questions from
 
 ### Prediction, the Main One
 
-1. **The model sees one frozen moment.** It has positions and speeds, and no memory of how the attack built up, what the player did before, the score, or who the player is.
+1. **The model sees one frozen moment.** It has positions and speeds, and no memory of how the attack built up, what the player did before, the score, or who the player is. For the receiver, plain versions of all four have been tried on top of it since: only the player's own history added anything, and not much ([proposals](ideas/learning-design.md)).
 2. **Derived features did not help.** Pressure and passing lanes are calculated from positions the model already has. Three added groups changed the play score by −0.3 points (95% range −0.9 to +0.3).
 3. **Body direction has not had a fair test.** It is read well for runners (within 30° for 96% of confident readings), but for them it mostly repeats their movement. For standing players, where it should matter, the reading is least certain and has not been scored against enough hand labels.
 4. **Better positions are not the answer alone.** The dataset's own positions raise the play score by only 2 points.
 5. **The ceiling is unknown.** Two good players may choose differently in the same situation, so some of the error cannot be removed. How much is not measured.
 6. **The seven plays are coarse and lopsided,** and "keep" depends on a two-second rule. Some misses may be label definitions rather than bad predictions.
 7. **Few matches.** Ten matches limit anything about individual players, and most players appear in only one.
+8. **It answers late on purpose.** Waiting 0.6 seconds instead of 0.2 costs the receiver about 2 points ([Answer Sooner](ideas/answer-sooner.md)).
 
 ### Perception
 
-8. **Names.** Right 83% of the time on a familiar camera and 61% on an unfamiliar one, in 4-minute clips; 76% over a full half. Features tied to a player's identity inherit these errors when they come from video.
-9. **The ball is hidden at players' feet.** It is clearly seen in 59% of live play on a full unseen half.
-10. **Events.** Keeping confident passes only, 74% are real and 59% of labelled passes are found. Tackles, shots and lost balls are mostly wrong.
-11. **The dataset's positions are offset** by up to several metres near corners, and its ball track is interpolated between events rather than measured.
-12. **Fixed camera only,** with the line-up supplied before the match and no substitutions.
+9. **Names.** Right 83% of the time on a familiar camera and 61% on an unfamiliar one, in 4-minute clips; 76% over a full half. Features tied to a player's identity inherit these errors when they come from video.
+10. **The ball is hidden at players' feet.** It is clearly seen in 59% of live play on a full unseen half.
+11. **Events.** Keeping confident passes only, 74% are real and 59% of labelled passes are found. Tackles, shots and lost balls are mostly wrong.
+12. **The dataset's positions are offset** by up to several metres near corners, and its ball track is interpolated between events rather than measured.
+13. **Fixed camera only,** with the line-up supplied before the match and no substitutions.
 
 ## What Good Help Looks Like
+
+Proposals so far are in [How Pitchstate Should Learn](ideas/learning-design.md).
 
 Do not list features. Start from a reason a player would choose one play over another, then work towards something measurable. For each idea give:
 

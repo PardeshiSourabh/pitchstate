@@ -23,16 +23,86 @@ python -m pitchstate.capture VIDEO CALIBRATION.npz SHEET.json FOLDER [START END]
 
 It saves a part every 1,500 frames and carries on where it stopped. `pitchstate.capture.read(folder)` plays it back; `read(folder, every=10)` gives what the live system would have seen. What video cannot show (line-up, positions, score, competition, weather) goes in the match sheet, and unknown entries stay empty.
 
-## Checked on One Minute of Match 118576
+On an RTX 4070 Ti SUPER it reads 7 to 8 frames a second. Half a match takes about 2 hours 40 minutes and fills 1.6 GB.
 
-Checked on 2026-12-23 with `eval/capture_check.py`, on an RTX 4070 Ti SUPER.
+## From the Recording to Touches
 
-- Every player the live system saw came back within 10 cm, and 99.9% of ball places.
-- A skeleton was found for 97.3% of players, including 91.7% of those under 35 pixels tall.
-- 7.3 frames a second, 34 MB for a minute.
-- **Left and right are unreliable in the raw skeleton.** On players running towards or away from the camera, the shoulders are the right way round 76% of the time; the direction network is right 93% of the time. Legs change places between frames 29% of the time. Larger cuts did not help. Side has to be settled later from body direction and neighbouring frames, and checked, before any signal about the foot used is trusted.
+Three steps, calculated from the recording alone:
 
-One minute of one match is a first check, not proof for other cameras.
+| Step | File | What It Does |
+|---|---|---|
+| Bodies | `pitchstate/bodies.py` | Joins one person from frame to frame and settles which side is left. One picture often cannot say which leg is which; movement can |
+| Touches | `pitchstate/touches.py` | Cuts the ball's path wherever a single roll or flight cannot explain it, and asks what was there: a foot, a chest, a bounce, or nothing that can be seen |
+| Spells | `pitchstate/spells.py` | Gathers the touches one player makes in a row |
+
+A spell holds measurements, each with how sure it is. None of them is a name such as trap or lay-off.
+
+| Group | What It Holds |
+|---|---|
+| How it came | From whom and how far; speed, height, bounces; which side of the body; how fast the player was going when it was sent, and how much faster they then had to go to meet it |
+| First touch | Part of the body, left or right; direction and speed of the ball after it; its distance half a second and a second later |
+| Pressure | The nearest opponent, how fast they were closing in and from which side; how many were within 5 m |
+| How it left | Number of touches, time on the ball, foot, speed, direction, and who had it next |
+
+`pitchstate.spells.stretch(folder, calibration, first, last)` gives all of it between two frames. It needs a calibration fitted to the painted lines (`training/fit_lines.py`). A touch is a matter of centimetres. Hand-marked points are good to a few pixels, and on the far side one pixel is almost a metre.
+
+## How Well It Works
+
+Checked on the first half of match 118576, on 2026-12-24, unless it says otherwise. **One half from one camera is a first check, not proof for other cameras.** "By eye" means that somebody looked at enlarged pictures of moments drawn at random.
+
+### The Recording
+
+`eval/capture_check.py`, on seven stretches of three minutes spread over the half.
+
+- Every player the live system saw came back within 10 cm, and 99% of ball places.
+- A skeleton was found for 97% of players, and for 89% of those under 35 pixels tall.
+- The two networks agree on whether a player is seen from the front or the back in 94% of frames.
+- In the raw skeleton, the legs change places from one frame to the next 11% of the time. Read sides from `bodies.py`, never from the raw points.
+
+### Left and Right
+
+`eval/sides.py`, `training/fit_chances.py foot`
+
+- **Shoulders** were the right way round in all 33 moments checked by eye. In 27 of those the player seemed to be moving the other way, so they were the hard ones.
+- **Hips** agree with the shoulders 99.5% of the time where both are sure.
+- **Which leg met the ball:** right in 90% of 29 moments checked by eye.
+- **Left or right foot, by the player's own body:** right in 87% of 30 receptions checked by eye, and in all 28 labelled shots. It says 82 to 85%, so it is slightly too modest.
+
+### Touches and Receptions
+
+`eval/touches_check.py`, `eval/receptions_check.py`, `training/fit_chances.py`. The dataset says who received each pass and who played it. The method was built on the first 32 minutes. The last 16 were looked at once it was finished.
+
+| What the Labels Say | Last 16 Minutes | First 32 Minutes |
+|---|---|---|
+| A player was on the ball: found, with the right player | 81% of 263 | 84% of 722 |
+| A player received a pass: found, with the right player | 72% of 125 | 76% of 362 |
+| Who passed it: the same player | 81% of 85 | 90% of 248 |
+
+Players whom nobody in the picture could be matched to are left out (5 to 8% of moments). Half of the touches fall within a tenth of a second of the label.
+
+**The chances mean what they say.** That matters more than the share found, because anything built on top can use the sure ones and leave the rest. On the last 16 minutes:
+
+| | Doubtful | | | | Sure |
+|---|---|---|---|---|---|
+| It says a pass was received with a chance of | 22% | 49% | 71% | 86% | 96% |
+| It was | 20% of 25 | 44% of 25 | 75% of 28 | 80% of 20 | 98% of 82 |
+| It says a player touched the ball with a chance of | 28% | 51% | 71% | 86% | 93% |
+| They did | 32% of 38 | 38% of 39 | 71% of 90 | 89% of 106 | 94% of 194 |
+
+The whole half holds 734 possible receptions, and 407 of them are at least 80% sure.
+
+**Two things changed after the last 16 minutes had been looked at,** so they are no longer a clean test, and the next one needs another recording:
+
+- **How silence in the labels is counted.** At first only 81% of the surest receptions seemed right. Most of the others were moments the labels say nothing about. Of 23 such moments, rated 60% or more and looked at by eye, 19 were real, 2 were not and 2 were unclear. The labels sometimes leave a reception out or give it a second late. A touch now counts as right if the labels name the same player next, and is left out where they cannot tell. Over the whole half this decides 38 of 633 receptions. Without it, those rated 90% or more would be right in 91% instead of 97%.
+- **Who sent the ball.** A ball that rolls close past somebody was sometimes taken for their pass. A doubtful touch is now skipped if a likelier one came before it, and each passer has a chance of their own. Judged on parts of the half it was not fitted on, it says 51, 73, 85 and 95%, and is right in 60% of 10, 66% of 44, 89% of 53 and 95% of 219.
+
+### Known Limits
+
+- **People are lost and found again.** In one minute a player is spread over 2.8 tracks on average, and the longest covers 72% of it. Inside a track, 94% of the frames belong to the same person. Profiles need names that hold for a whole half, so this is the next thing to mend.
+- **Light touches are missed** when they hardly change the ball's course.
+- **Hard shots blur the ball.** It is often lost for the first frames after a strike, and only 52% of labelled touches around shots were found.
+- **The live system puts the ball too far from the camera,** by 0.3 m at 20 m and 1.2 m at 80 m, because it treats the middle of the ball as a point on the ground. Reading a recording with `read(folder, cal=...)` corrects this. The live system does not yet.
+- **Standing players** can be read as facing the wrong way.
 
 ## Faults in the Prediction So Far
 
