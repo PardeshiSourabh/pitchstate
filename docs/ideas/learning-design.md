@@ -50,7 +50,7 @@ Brackets hold the 95% range. Everything in one match is related, and the questio
 | Does a player's own history help the guess? | **A little.** 0.9% less surprise about who gets the ball while they keep it (0.4 to 1.4%), 1.2% about whether it arrives (0.0 to 2.5%). Another player's history does not help |
 | Does the team's record on the day help? | **Not shown.** 1.0% less surprise about whether a pass arrives, but in only 4 of 8 matches (−0.8 to 2.9%) |
 | Does the first touch say where the ball goes next? | **Yes, for a quick next ball:** right 14 points more often (5 to 23), from video of one half. After 1.16 seconds, which is when the live system would know, little is left |
-| Do newer positions help? | **Yes, the most of all.** With a wait of 0.2 seconds instead of 0.6, the receiver is right 1.9 points more often on video (0.6 to 3.1), and 2.8 on labels (2.2 to 3.4) |
+| Do newer positions help? | **A little on video, not enough.** With a wait of 0.2 seconds instead of 0.6, the receiver is right 0.6 points more often (0.1 to 1.1). The same questions from labels gain 2.3 (0.8 to 3.9) |
 | Does the way others move say where a player goes next? | **Yes.** It explains 13% (11 to 15%) of what their own movement leaves open after 3 seconds |
 | Does the state of play change which teammate gets the ball? | **Not beyond what the network already sees.** Plain numbers for the shape and movement of both teams and for the attack so far add nothing to it |
 | Do the score and the clock? | **Not seen** in eight matches |
@@ -61,14 +61,15 @@ Brackets hold the 95% range. Everything in one match is related, and the questio
 ## Suggested Order
 
 1. **Score Every Option** and **Start From the Average,** together. They need only what exists today, and the matrix can be put beside the film, where a person can see at a glance which number is wrong. This is where the learning about people starts.
-2. **Answer Sooner,** if live prediction matters. It is the smallest change and the largest gain found, and it already holds on video.
-3. **First Touch,** as part of a player's profile, once people have looked at the clips and agree with what they say.
-4. **Learn Movement First,** when there are more matches. It needs the most footage and is hardest to judge.
+2. **First Touch,** as part of a player's profile, once people have looked at the clips and agree with what they say.
+3. **Learn Movement First,** when there are more matches. It needs the most footage and is hardest to judge.
+
+**Answer Sooner** is parked. On video it gains 0.6 points for the receiver, and its bar is 1.0. The same questions from labels gain 2.3, so finding out where that is lost on video comes before trying it again.
 
 ## Rules for All Five
 
 - Compare with the simplest thing that could work, on matches the method never saw, and with the network that ships on the same questions. Two ideas here looked good until that was done.
-- Use only what was known when the live system would have to answer. The checks of the network broke this rule in one place: as the ball arrives it was told that the player already has it. Networks are no longer told that. The comparison with the readable score has been run again. The shorter wait, and what a player's own history and the state of play add on top of the network, have not yet.
+- Use only what was known when the live system would have to answer. The checks of the network broke this rule in one place: as the ball arrives it was told that the player already has it. Networks are no longer told that. The comparison with the readable score and the shorter wait have been run again. What a player's own history and the state of play add on top of the network has not.
 - Compare video with labels only on exactly the same questions.
 - Count matches, not questions. A gain that holds in half of the matches is not a gain.
 - 128057 and 132831 helped choose the model that ships, so a final result needs matches nobody has used.

@@ -66,7 +66,7 @@ The table is from before two faults were mended ([list](capture.md#faults-in-the
 5. **The ceiling is unknown.** Two good players may choose differently in the same situation, so some of the error cannot be removed. How much is not measured.
 6. **The seven plays are coarse and lopsided,** and "keep" depends on a two-second rule. Some misses may be label definitions rather than bad predictions.
 7. **Few matches.** Ten matches limit anything about individual players, and most players appear in only one.
-8. **It answers late on purpose.** Waiting 0.6 seconds instead of 0.2 costs the receiver about 2 points ([Answer Sooner](ideas/answer-sooner.md)).
+8. **It answers late on purpose,** 0.6 seconds behind. With 0.2 seconds the receiver would be right 0.6 points more often on video (0.1 to 1.1), too little to build it yet ([Answer Sooner](ideas/answer-sooner.md)).
 
 ### Perception
 

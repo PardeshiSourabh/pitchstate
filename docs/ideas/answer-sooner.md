@@ -1,6 +1,6 @@
 # Answer Sooner
 
-A proposal, 2026-12-24. Part of [How Pitchstate Should Learn](learning-design.md). The cheap checks are done and passed. Not built.
+A proposal, 2026-12-24. Part of [How Pitchstate Should Learn](learning-design.md). Parked: on video it gains less than its bar asks for. Not built.
 
 ## 1. The Football Reason
 
@@ -31,36 +31,37 @@ The idea is to give two answers: a quick one for the prediction, after 0.2 secon
 | 0.2 s | 83.8% | 0.24 m | 0.58 m/s | 93.4% |
 | None | 83.6% | 0.26 m | 0.73 m/s | 90.2% |
 
-Players hardly suffer. The ball does: one time in fifteen, a quick answer puts it somewhere else, or does not know. The last column counts only moments where the careful answer was sure.
+Players hardly suffer. The ball does: one time in fifteen, a quick answer puts it somewhere else, or does not know. The last column counts only moments where the careful answer was sure. These clips were run before the live ball's height was counted.
 
-**Does the prediction get better? Yes.** A network with the design of the one that ships, given pressure and passing lanes as well, was trained again on labelled positions, with each match judged by the other seven, on 26,262 questions:
+**Does the prediction get better? On video, not enough.** The bar, set before looking: with 0.2 seconds the receiver is right at least 1.0 point more often on video, and the whole range is above zero.
 
-| Known Before the Question | Right Play | Right Receiver | Receiver in the Top Three |
-|---|---|---|---|
-| 0.6 s, as today | 48.5% | 47.0% | 80.0% |
-| 0.4 s | 48.8% | 48.7% | 81.4% |
-| 0.2 s | 49.8% | 49.8% | 82.5% |
-| Nothing missing | 50.4% | 52.0% | 83.4% |
+The network has the design of the one that ships and is taught again for each wait, always without the match it is judged on. The tracker waits exactly as long as the inputs are old. Six networks were taught for each match and wait, each from a random start of its own. The numbers are for four of them averaged, as they ship, over all 15 ways of picking four. Every row answers the same questions, 7,616 about the play and 3,525 about the receiver:
 
-With 0.2 seconds the receiver is right 2.8 points more often (2.2 to 3.4) and the play 1.3 points (1.0 to 1.7), both in all eight matches. In surprise, that is 5.5% less about the receiver, against 0.5 to 0.9% for knowing the player's own history. Nothing else tried so far comes close.
+| Known Before the Question | Right Receiver, Video | Right Receiver, Labels | Right Play, Video | Right Play, Labels |
+|---|---|---|---|---|
+| 0.6 s, as today | 46.6% | 46.2% | 47.8% | 49.6% |
+| 0.4 s | 46.7% | 47.5% | 48.1% | 50.6% |
+| 0.2 s | 47.2% | 48.6% | 48.1% | 50.9% |
 
-**Does it hold with positions read from video? Yes, for the receiver.** What the networks saw in the same eight matches was run through the tracker twice, once with each wait, and the prediction was taught and judged on the results. The bar, set before looking, was 1 point for the receiver.
+- **0.2 seconds gain 0.6 points for the receiver on video** (0.1 to 1.1), in 6 of 8 matches. That misses the bar. One network by itself gains 0.8 and six averaged gain 0.3, so averaging more of them does part of the same work.
+- **0.4 seconds gain the receiver nothing clear on video:** 0.2 points (−0.2 to 0.5).
+- **The play gains nothing clear on video:** 0.3 points with 0.4 seconds (0.0 to 0.7), and 0.3 with 0.2 (−0.7 to 1.4).
+- **The network is a little less surprised by who gets the ball:** 1.8% (0.5 to 3.1%) with 0.2 seconds on video. So the newer picture does help, but it seldom changes the first choice.
+- **From labels, the same questions gain 2.3 points** (0.8 to 3.9), in all eight matches. On video 1.7 of the 2.3 are missing.
 
-| Wait | Right Play | Right Receiver | Receiver in the Top Three |
-|---|---|---|---|
-| 0.6 s, as today | 47.7% | 45.8% | 80.1% |
-| 0.2 s | 48.2% | 47.6% | 82.0% |
+**That gap is the most useful thing this check found.** Newer positions hold a real gain, and most of it is lost between the film and the network. The likely reason is that the quick picture is too rough. The other possible reason is that labels are smoother than video and hold a little of what comes next. Which of the two it is has not been checked.
 
-The receiver gains 1.9 points (0.6 to 3.1) on 3,536 questions, in 7 of 8 matches. The play gains 0.5 on 7,630, which could be chance (−0.6 to 1.6).
+So the idea is parked, and the live system goes on waiting 0.6 seconds.
 
-It would count against the idea if the receiver gained less than 1 point on matches nobody has used, or if people found the quicker answers too restless to follow.
+**Before anybody comes back to it, or teaches the ball finder again,** find out where the 1.7 points go. Put the labelled value into the inputs from video, one kind at a time, and see how much of the gain comes back: the ball where it is more than 5 m off, speeds that jump, players who are missing. A wrong name cannot be the reason by itself, because these inputs take every player's name from the labels. A track that changes from one person to another shows only as a jump in speed or as somebody missing. If nothing brings the gain back, the labels knew too much. The answer says which part of finding people and the ball is worth mending first. It needs no recording.
+
+It is worth another look when the same questions from video gain at least 1 point. Then it also has to hold on matches nobody has used, and people must not find the quicker answers too restless to follow.
 
 ## 6. What Could Fool Us
 
-- **The pass is already on its way.** The shorter the wait, the more questions are asked while the leg is swinging. That is part of the gain, but not all of it. Without the passes played within a quarter of a second of the question, 1.4 points are left on video (0.2 to 2.7) and 2.8 on labels (2.2 to 3.4).
-- **Labels are smoother than video** and may hold a little of what comes next. That is why the smaller gain on video is the one to believe.
-- **The network was told too much.** As the ball arrives it was told that the player already has it, with either wait. The live system does not know that yet. The comparison has to be run again without it.
-- **Familiar matches.** Six of the eight also taught the networks that find people and the ball. On a new match the ball is harder to find, and a quick answer may suffer more. The other two gain 2.8 points, but they hold only 176 questions, so the true gain there could be anything from −3 to +9. They need a recorded half each before they can say anything.
+- **The pass is already on its way.** The shorter the wait, the more questions are asked while the leg is swinging. Without the 442 passes played within a quarter of a second of the question, the receiver gains 0.5 points on video (−0.3 to 1.3) and 2.4 on labels (0.4 to 4.4).
+- **Labels are smoother than video** and may hold a little of what comes next. That is why the gain on video is the one to believe.
+- **Familiar matches.** Six of the eight also taught the networks that find people and the ball. On a new match the ball is harder to find, and a quick answer may suffer more. The other two hold only 176 of these questions, too few to say anything (gain 1.0, 3.7 either way). A half of each read from video would give about 1,500 and leave 1.4 points either way. That is enough to notice a gain of 2 points, not one of 1.
 - **Quick answers flicker.** A name or the ball may jump and be put right 0.4 seconds later. The page should show the careful picture and take only the prediction from the quick one.
 
 ## What It Would Take
