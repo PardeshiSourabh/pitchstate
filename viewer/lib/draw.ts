@@ -42,7 +42,7 @@ export function drawCamera(c: HTMLCanvasElement, pic: ImageBitmap | null, s: Sta
   const k = w / vw, g = fit(c, w, tall * k); g.fillStyle = "#26302a"; g.fillRect(0, 0, w, tall * k);
   if (pic) { const q = pic.width / wide; g.drawImage(pic, vx * q, 0, vw * q, pic.height, 0, 0, w, tall * k); }
   if (!s) return;
-  if (!pic) { g.fillStyle = "#a9b5ad"; g.font = "15px system-ui"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText("Outlines only, without the film.", 16, 14); }
+  if (!pic) { g.fillStyle = "#a9b5ad"; g.font = "14px system-ui"; g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText("Outlines only, without the film.", 12, tall * k - 5); }          // below the near touchline
   for (const p of s.players) if (p.box) { const [a, b, e, f] = p.box; g.strokeStyle = p.id === chosen ? "#fff" : p.team === "home" ? "#7fb0ff" : "#ffa863"; g.lineWidth = p.id === chosen ? 2.5 : 1.2; g.strokeRect((a - x0 - vx) * k, (b - y0) * k, (e - a) * k, (f - b) * k); }
   if (s.ball.pixel) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc((s.ball.pixel[0] - x0 - vx) * k, (s.ball.pixel[1] - y0) * k, 7, 0, 7); g.stroke(); }
 }
