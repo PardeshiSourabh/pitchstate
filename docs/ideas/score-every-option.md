@@ -1,6 +1,6 @@
 # Score Every Option
 
-A proposal, 2026-12-24. Part of [How Pitchstate Should Learn](learning-design.md). The cheap checks are done, and [a page](#the-page) shows the list beside the film. Nobody has judged it yet.
+A proposal, 2026-12-24. Part of [How Pitchstate Should Learn](learning-design.md). The cheap checks are done, and [a page](#the-page) shows the list beside the film. [One person has judged 24 films with it](#what-the-films-showed): the time to spare passed, and who a failed pass was meant for is not proven.
 
 ## 1. The Football Reason
 
@@ -23,7 +23,7 @@ The network that ships already gives every teammate a score, and the check below
 
 For each teammate, 0.6 seconds before the pass: distance; seconds to spare before the first opponent reaches the line of the pass; room around them; the way both are running; and how often a team shoots within 15 seconds from a spot like that.
 
-The labels never say who a failed pass was meant for, only which of 18 zones of the pitch it ended in. In the check below every teammate therefore stays possible for a failed pass, each as much as they were likely to be picked. The recording can do better, because the ball's path as it leaves the foot points at somebody. On the half recorded so far, a rule with two numbers and no training, the angle to that path and the distance, picks the labelled receiver for 80% of 318 completed passes. The live system sees less. After one pass in eight its ball is soon further away than any kick could send it, because something else was taken for the ball, and such a path is not used. The others, read 0.4 seconds after the pass, still pick the right one for 75% of 1,455. The limit is 36 metres a second, and the hardest kicks measured reach 35 ([Kellis and Katis 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3786235), read on 2026-12-24). Anzer and Bauer report 93% for completed and 72% for failed passes, from the first 0.4 seconds of the ball's path and everybody's movement ([doi:10.1007/s10618-021-00810-3](https://doi.org/10.1007/s10618-021-00810-3), abstract read on 2026-12-24).
+The labels name a teammate for only 204 of 1,355 failed passes, mostly ones that did reach a teammate, who then lost the duel for the ball. For the others they only say in which of 18 zones of the pitch the pass ended. The check below does not use those names: every teammate stays possible for a failed pass, each as much as they were likely to be picked. The recording can do better, because the ball's path as it leaves the foot points at somebody. On the half recorded so far, a rule with two numbers and no training, the angle to that path and the distance, picks the labelled receiver for 80% of 318 completed passes. The live system sees less. After one pass in eight its ball is soon further away than any kick could send it, because something else was taken for the ball, and such a path is not used. The others, read 0.4 seconds after the pass, still pick the right one for 75% of 1,455. The limit is 36 metres a second, and the hardest kicks measured reach 35 ([Kellis and Katis 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3786235), read on 2026-12-24). Anzer and Bauer report 93% for completed and 72% for failed passes, from the first 0.4 seconds of the ball's path and everybody's movement ([doi:10.1007/s10618-021-00810-3](https://doi.org/10.1007/s10618-021-00810-3), abstract read on 2026-12-24).
 
 ## 5. What Would Prove It Wrong
 
@@ -60,12 +60,12 @@ A coin gets 50% in the last column. The chances mean what they say: when it says
 | Does the passer's own record help? | From labels yes, by 1.2% (0.1 to 2.3). On film it is not shown: 0.7% (−0.9 to 2.3), in 4 of 8 matches |
 | Is anybody missing? | Often. Everybody is found in only 8% of these moments, and in 27% a teammate within 20 m of the passer is missing |
 
-**Does the chance hold for one teammate, not only for the pass as a whole?** It looks like it. The ball's path names one teammate, also when the pass fails. For that teammate the chance has 12.6% less surprise than the average (9.6 to 15.6), and 7.3% less than the passer's own situation alone gives (4.7 to 9.8), in all 8 matches, on 1,789 passes. The weak spot is that nobody knows how often the path is right when a pass fails. Wrong names would not explain the result by themselves: they would give failed passes a mean chance of 79.7%, and it is 72.5%. They may explain part of it.
+**Does the chance hold for one teammate, not only for the pass as a whole? Not proven.** The numbers look like it. The ball's path names one teammate, also when the pass fails. For that teammate the chance has 12.6% less surprise than the average (9.6 to 15.6), and 7.3% less than the passer's own situation alone gives (4.7 to 9.8), in all 8 matches, on 1,789 passes. The weak spot is how often the path is right when a pass fails. In the films one person could answer, it was right in [4 of 8](#what-the-films-showed), which settles nothing. Wrong names would not explain the result by themselves: they would give failed passes a mean chance of 79.7%, and it is 72.5%. They may explain part of it.
 
 It would count against the idea if:
 
-- the ball's path turns out to name the wrong teammate for most failed passes, because the result above rests on it;
-- people who see the numbers beside the film often find the time to spare wrong.
+- the ball's path turns out to name the wrong teammate for most failed passes, because the result above rests on it (open, 4 of 8);
+- people who see the numbers beside the film often find the time to spare wrong (one person found 20 of 24 right).
 
 ## 6. What Could Fool Us
 
@@ -98,3 +98,42 @@ One person judges 24 films. The bars were set before anybody had seen them:
 - **For failed passes the list stays hidden until the answer is given,** so that it cannot sway anybody.
 - **The films are not quite any pass.** Those for the time to spare come from the 77% of passes with one teammate clearly open and one clearly closed among those with a score of at least 5%. Failed passes come from the 205 of 325 whose path can be read. After 94 of the others the live ball was further away than a ball can fly, after 22 it had hardly moved, and 4 times the ball or the passer was lost.
 - **In 28% of these moments the ball is still on its way to the passer,** and before failed passes in 39%. The answers are split by that, because it may be where the misses gather.
+
+## What the Films Showed
+
+One person judged the 24 films on 2026-12-24: the time to spare before seeing what happened next, the failed passes before seeing the ball's path.
+
+**The time to spare passed its bar.** 20 of 24 statements were right (83%). From so few, the true share could be anywhere from 63% to 95%.
+
+| The List Said | Right | Wrong |
+|---|---|---|
+| Open | 11 | 1 |
+| Closed, by half a second or less | 5 | 3 |
+| Closed, by more than that | 4 | 0 |
+
+- **If anything, it is a little too strict.** Three of the four misses are teammates called closed by 0.1 to 0.5 seconds who looked open. One was already coming short for the ball, and one could have taken it on the right foot and turned. The fourth was called open, by 0.2 seconds.
+- **It only knows a pass along the ground to where somebody stands.** The notes point to a diagonal run into space and to a lob over a defender. The list has no row for either.
+
+**Who a failed pass was meant for is not proven.** The ball's path named the same teammate in 4 of 8 answers (50%), between the two bars. The true share could be anywhere from 16% to 84%. The rule was not changed afterwards.
+
+| Answered Before the Path Was Shown | Passes | The Path Names the Same |
+|---|---|---|
+| A teammate on the list, also when the pass or the first touch was simply bad | 6 | 4 (67%) |
+| A player missing from the list | 1 | 0, because it cannot |
+| Nobody, the ball was only got rid of | 1 | 0, because it cannot |
+| **All answers** | **8** | **4 (50%)** |
+
+Four films have a written note and no answer. The table below is **inferred from the notes and the match record afterwards, by somebody who knew what the path says.** It is not evidence like the answers above, and nothing in it is added to them.
+
+| Film | What the Note Says | Who the Pass Was For | The Teammate the Path Names |
+|---|---|---|---|
+| 16 | A high ball for a winger of the other team, heavily contested. That is the ball before. The pass is the header that met it | Not said | Possible. The pass ended where they stood, but two others stood there too |
+| 17 | Misplaced, played first time under pressure | Not said | Doubtful. The ball came down on the other side of the pitch |
+| 22 | Meant for the player hidden behind the marked one. That is the ball before as well, because the hidden player is the passer himself | Not said | Doubtful. They stood 38° off the ball's line |
+| 23 | A shot was on, but the player tried to play it through | Probably a teammate missing from the list, who had just passed to this player and was the only one where the pass ended | Wrong, if so |
+
+- **None of the four settles anything.** One was a mistake in playing the pass and one a poor choice, but no note says which teammate it was for.
+- **The question is easy to misread while the ball is still on its way.** All four films stop before the ball has reached the passer, and two of the notes are about that ball.
+- **One of the four matches may not be one.** In film 13 the answer was a teammate 16 m away, the same as the path. The note says that the pass to another teammate was on and the lob not good enough, and the match record has a long pass that flew past that one. By the note the path would be right in 3 of 8. The count stays as it was answered.
+- **The rule always names somebody,** also when nobody stands in the ball's direction.
+- **More than a third of failed passes never got this far.** The path could not be read for 120 of 325, 94 of them because the live ball jumped further than a ball can fly.
