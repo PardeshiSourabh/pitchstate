@@ -1,5 +1,6 @@
 """Can body direction be read from a crop? Label: movement direction of fast runners. Train on one match, test on the other."""
-import sys,numpy as np,torch,torch.nn.functional as Fn,torchvision,cv2
+import os,sys,numpy as np,torch,torch.nn.functional as Fn,torchvision,cv2
+os.makedirs("out",exist_ok=True)
 sys.path.insert(0,"step0"); from calib import to_pitch
 torch.manual_seed(0); np.random.seed(0)
 def prep(c):

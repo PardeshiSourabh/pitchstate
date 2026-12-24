@@ -1,4 +1,5 @@
-import numpy as np,cv2
+import os,numpy as np,cv2
+os.makedirs("out",exist_ok=True)
 for c in("117093","132877"):
     X=np.load(f"data/crops_{c}.npz")["crops"]; cells=[]
     for j,(i,q,k) in enumerate(np.load(f"data/slow_{c}.npy")[:24]):

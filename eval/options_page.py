@@ -20,7 +20,7 @@ HALVES, CLIPS = (118575, 118576, 118577, 118578, 128058), (117093, 132877)      
 RUN = ON = 4 * FPS                     # film before and after the stop, in pictures
 WIDE, HIGH, READ = 1680, 700, .4       # size of a film; seconds after the pass at which the ball's path is read
 ASK, RARE = .05, .02                   # score from which a teammate is asked about, and below which no pass has tested the chances
-SKETCH = (128058, 23765)               # shown to the owner before there was a page
+SKETCH = (128058, 23765)               # the moment in the first sketch of the page
 
 def frame(Z, i):
     """The film picture behind the i-th moment, counted as pitchstate/source.py does."""

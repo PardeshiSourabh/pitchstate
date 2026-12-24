@@ -1,4 +1,4 @@
-import sys,numpy as np,cv2,torch,rfdetr,warnings; warnings.filterwarnings("ignore")
+import os,sys,numpy as np,cv2,torch,rfdetr,warnings; os.makedirs("out",exist_ok=True); warnings.filterwarnings("ignore")
 sys.path.insert(0,"step0"); from calib import to_pitch
 from torchvision.ops import nms,box_iou
 from scipy.optimize import linear_sum_assignment as lsa
