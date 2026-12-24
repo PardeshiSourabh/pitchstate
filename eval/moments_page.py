@@ -16,12 +16,12 @@ class H(http.server.BaseHTTPRequestHandler):
     def _s(self, b, t, code=200, **h): self.send_response(code); [self.send_header(k.replace("_", "-"), v) for k, v in dict(Content_Type=t, Content_Length=str(len(b)), Accept_Ranges="bytes", Cache_Control="no-store", **h).items()]; self.end_headers(); self.wfile.write(b)
     def _answers(self): p = self.server.folder / "answers.json"; return json.loads(p.read_text()) if p.exists() else {}
     def do_GET(self):
-        c = re.fullmatch(r"/clip/(\d+\.mp4)", self.path); D = self.server.folder
+        c = re.fullmatch(r"/clip/(\w+\.(mp4|jpg))", self.path); D = self.server.folder
         try:
             if c and (D / c[1]).exists():
-                b = (D / c[1]).read_bytes(); r = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
-                if r: i = int(r[1]); j = min(int(r[2] or len(b) - 1), len(b) - 1); self._s(b[i:j + 1], "video/mp4", 206, Content_Range=f"bytes {i}-{j}/{len(b)}")
-                else: self._s(b, "video/mp4")
+                b = (D / c[1]).read_bytes(); r = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", "")); t = dict(mp4="video/mp4", jpg="image/jpeg")[c[2]]
+                if r: i = int(r[1]); j = min(int(r[2] or len(b) - 1), len(b) - 1); self._s(b[i:j + 1], t, 206, Content_Range=f"bytes {i}-{j}/{len(b)}")
+                else: self._s(b, t)
             elif self.path == "/data": self._s(json.dumps([json.loads((D / "items.json").read_text()), self._answers()]).encode(), "application/json")
             elif self.path == "/": self._s(self.server.page.encode(), "text/html; charset=utf-8")
             else: self.send_error(404)
