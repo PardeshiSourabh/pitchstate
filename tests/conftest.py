@@ -21,7 +21,7 @@ def lineup():
 def observe(cal, P, team, ball=None, rng=None, hide=()):
     """What the perception stage would say about players standing at P."""
     rng = rng or np.random.default_rng(0); k = np.array([i for i in range(len(P)) if i not in hide], int); u = cal.to_pixel(P[k]) + rng.normal(0, .5, (len(k), 2)); h = 1.75 * cal.scale(P[k]); box = np.c_[u[:, 0] - h * .2, u[:, 1] - h, u[:, 0] + h * .2, u[:, 1]].astype(np.float32); col = np.where(team[k][:, None] == 0, [[.1, .2, .7] * 2], [[.9, .9, .9] * 2]).astype(np.float32)
-    b = np.zeros((0, 5), np.float32) if ball is None else np.r_[cal.to_pixel(np.array([ball]))[0], .9, ball][None].astype(np.float32)
+    b = np.zeros((0, 5), np.float32) if ball is None else np.r_[cal.to_pixel(cal.cam + (np.array([ball]) - cal.cam) * cal.height / (cal.height - .11))[0], .9, ball][None].astype(np.float32)          # the middle of a ball on the grass is .11 m up, so it is seen in front of a point a little further away
     return dict(box=box, conf=np.full(len(k), .9, np.float32), xy=cal.to_pitch(u).astype(np.float32), facing=np.zeros(len(k), np.float32), sure=np.full(len(k), 20, np.float32), colour=col, who=np.zeros((len(k), 149), np.float16), ball=b)
 
 class Dome(Calibration):

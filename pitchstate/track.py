@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import deque
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from .calib import BALL
 from .names import Names
 
 DT, LAG = 0.1, 6
@@ -131,8 +132,8 @@ class Ball:
     def _static(self, u):
         a, b = int(u[0] // 10), int(u[1] // 10); return sum(self.cell.get((a + i, b + j), 0) for i in (-1, 0, 1) for j in (-1, 0, 1))
     def step(self, cand):
-        """cand rows: pixel x, y, score, ground x, y. Returns the ball LAG ticks ago, or None at the start."""
-        self.t += 1; c = cand[np.isfinite(cand).all(1)] if len(cand) else np.zeros((0, 5)); L = np.vstack([[np.nan] * 2 + [0] + [np.nan] * 2, c]).astype(float)
+        """cand rows: pixel x, y, score, ground x, y. The place on the pitch is worked out again from the pixels, at the height of a ball on the grass. Returns the ball LAG ticks ago, or None at the start."""
+        self.t += 1; c = np.c_[cand[:, :3], self.cal.to_pitch(cand[:, :2], BALL)] if len(cand) else np.zeros((0, 5)); c = c[np.isfinite(c).all(1)]; L = np.vstack([[np.nan] * 2 + [0] + [np.nan] * 2, c]).astype(float)
         st = np.array([0] + [self._static(u) for u in L[1:, :2]]); u = self.gain * L[:, 2] - self.bar - .02 * np.clip(st - 25, 0, 60); u[0] = self.un
         for q in {(int(a // 10), int(b // 10)) for a, b in L[1:, :2]}: self.cell[q] = self.cell.get(q, 0) + 1
         if self.t % 10 == 0: self.cell = {a: b * .985 for a, b in self.cell.items() if b > .3}      # forget over about a minute
@@ -155,7 +156,7 @@ class Ball:
         A = Z[:, 3:5]; near = ok & (np.abs(t) < .35); r["xy"] = future[0][3:5].copy() if r["seen"] else np.array([np.interp(0, t[ok], A[ok, i]) for i in (0, 1)])
         if near.sum() >= 2: c = np.polyfit(t[near], A[near], 1); r["v"] = c[0]
         # ground roll or free flight? same number of unknowns, so the smaller misfit wins
-        H = self.cal.height; cam = self.cal.cam; best = {}; sg = lambda a: .12 + .006 * np.hypot(*(a - cam).T)
+        H = self.cal.height - BALL; cam = self.cal.cam; best = {}; sg = lambda a: .12 + .006 * np.hypot(*(a - cam).T)
         for lo, hi in ((-.75, .05), (-.4, .4), (-.05, .65)):
             w = ok & (t >= lo) & (t <= hi)
             if w.sum() < 6: continue

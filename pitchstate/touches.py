@@ -9,10 +9,11 @@ a pass or a clearance: only what came in, what went out, and where the body was.
 from __future__ import annotations
 import numpy as np
 from .bodies import FPS
+from .calib import BALL
 CFG = dict(hop=25, top=45.0, noise=.5, cut=16.0, near=9.0, long=30, reach=.24, window=12, nobody=26.0, small=4.0)
 LIMBS = ("head", "chest", "belly", "left hand", "right hand", "left thigh", "right thigh", "left knee", "right knee", "left shin", "right shin", "left foot", "right foot")
 HAND = np.array([0, 0, 0, 8, 8] + [0] * 8, float)           # hands touch the ball at throw-ins and in goal, seldom elsewhere
-G, BALL, DRAG = 9.81, .11, .013                           # gravity; radius of the ball; how strongly the air slows it (times speed squared)
+G, DRAG = 9.81, .013                                      # gravity; how strongly the air slows it (times speed squared)
 
 # How often the ball finder gives each score, counted on five matches where the ball's place is known (eval/ball_guesses.py): to the ball in the open and beside a body, for each
 # frame, and to anything else: on a leg and elsewhere on a body, for each body and squared body height, and in the open, for each frame.

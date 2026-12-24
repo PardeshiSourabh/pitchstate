@@ -10,6 +10,7 @@ import cv2, numpy as np
 from scipy.interpolate import RBFInterpolator
 from scipy.ndimage import map_coordinates
 from scipy.optimize import least_squares
+BALL = .11                                            # metres: the middle of a ball on the grass is this far up
 
 STEP = 8  # lookup spacing in pixels
 

@@ -63,8 +63,8 @@ def read(folder, every=None, conf=.3, ball=.08, balls=6, everywhere=False, cal=N
         def col(t, n): a = T[t][n].combine_chunks(); return a.values.to_numpy(zero_copy_only=False)[a.offset * a.type.list_size:].reshape(-1, a.type.list_size) if pa.types.is_fixed_size_list(a.type) else a.to_numpy(zero_copy_only=False)
         D = {t: {n: col(t, n) for n in N[t]} for t in TABLES}
         if cal is not None:
-            from .calib import Calibration
-            q, was = D["people"], Calibration.load(Path(folder) / "view-0.npz"); g = cal.stand(q["box"]); g = np.where(np.isfinite(g), g, q["xy"]); a, b = q["xy"] - was.cam, g - cal.cam; q["facing"] = np.angle(np.exp(1j * (q["facing"] - np.arctan2(a[:, 1], a[:, 0]) + np.arctan2(b[:, 1], b[:, 0])))).astype(np.float32); q["xy"] = g.astype(np.float32); D["ball"]["xy"] = cal.to_pitch(D["ball"]["uv"], .11).astype(np.float32)
+            from .calib import BALL, Calibration
+            q, was = D["people"], Calibration.load(Path(folder) / "view-0.npz"); g = cal.stand(q["box"]); g = np.where(np.isfinite(g), g, q["xy"]); a, b = q["xy"] - was.cam, g - cal.cam; q["facing"] = np.angle(np.exp(1j * (q["facing"] - np.arctan2(a[:, 1], a[:, 0]) + np.arctan2(b[:, 1], b[:, 0])))).astype(np.float32); q["xy"] = g.astype(np.float32); D["ball"]["xy"] = cal.to_pitch(D["ball"]["uv"], BALL).astype(np.float32)
         F = D["frames"]["frame"]; pi, bi = (np.searchsorted(D[t]["frame"], np.r_[F, F[-1] + 1]) for t in ("people", "ball"))
         for i, f in enumerate(F):
             n = int(f)
