@@ -1,8 +1,9 @@
-# docker compose up --build        (set MATCH and VIDEO_DIR in .env)
+# docker compose --profile sample up --build     one recorded minute, no graphics card needed
+# docker compose --profile video up --build      a film, read by the graphics card (set MATCH and VIDEO_DIR in .env)
 name: pitchstate
 x-service: &service
   restart: unless-stopped
-  environment: &env { REDIS_URL: "redis://redis:6379/0", MATCH: "${MATCH:-demo}", MATCH_DIR: /app/matches, WEIGHTS: /app/weights }
+  environment: &env { REDIS_URL: "redis://redis:6379/0", MATCH: "${MATCH:-sample}", MATCH_DIR: /app/matches, WEIGHTS: /app/weights }
   volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro"]
   depends_on: { redis: { condition: service_healthy } }
 services:
@@ -14,11 +15,21 @@ services:
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
   perceive:
     <<: *service
+    profiles: [video]
     build: { context: ., target: gpu }
     command: python -m services.perceive
+    restart: on-failure                    # it stops by itself when the film is over
     mem_limit: 5g
-    volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro", "${VIDEO_DIR:-./video}:/video:ro", "${HOME}/.cache/roboflow/models:/home/app/.cache/roboflow/models:ro"]
+    volumes: ["./matches:/app/matches:ro", "./weights:/app/weights:ro", "${VIDEO_DIR:-./video}:/video:ro", "models:/models"]
     deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu, video] }] } } }
+  replay:                                  # takes the place of perceive, also for Prometheus
+    <<: *service
+    profiles: [sample]
+    build: { context: ., target: core }
+    command: python -m services.replay
+    mem_limit: 512m
+    networks: { default: { aliases: [perceive] } }
+    depends_on: { redis: { condition: service_healthy }, api: { condition: service_healthy }, state: { condition: service_started }, predict: { condition: service_started } }
   state: { <<: *service, build: { context: ., target: core }, command: python -m services.state, mem_limit: 1g }
   predict: { <<: *service, build: { context: ., target: core }, command: python -m services.predict, mem_limit: 1500m }
   record:
@@ -52,4 +63,4 @@ services:
     environment: { GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer, GF_ANALYTICS_REPORTING_ENABLED: "false", GF_ANALYTICS_CHECK_FOR_UPDATES: "false" }
     volumes: ["./deploy/grafana/provisioning:/etc/grafana/provisioning:ro", "./deploy/grafana/dashboards:/dashboards:ro"]
     ports: ["127.0.0.1:3101:3000"]
-volumes: { redis: {}, out: {} }
+volumes: { redis: {}, out: {}, models: {} }

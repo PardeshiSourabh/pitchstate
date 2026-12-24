@@ -17,6 +17,10 @@ class Tick:
     arrived: float      # wall clock when the newest of the three frames was available
     planes: list        # three (y, uv) crops, still in the camera's own colour format
 
+def length(path):
+    """Seconds of film in a file."""
+    with av.open(path) as f: s = f.streams.video[0]; return float(s.duration * s.time_base if s.duration else f.duration / av.time_base)
+
 class Source:
     def __init__(self, url, roi, start_s=0.0, end_s=None, live=False, fps=25.0, rate=10.0, max_wait=4, anchor=None):
         self.url, self.roi, self.live, self.fps, self.rate, self.start, self.end = url, roi, live, fps, rate, start_s, end_s

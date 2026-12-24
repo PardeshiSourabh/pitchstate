@@ -14,6 +14,7 @@ def main():
         ms = bus.read(f"state:{MATCH}", last)
         for j, (i, s) in enumerate(ms):
             last = i
+            if s.get("start"): continue
             if s.get("end"): bus.send(f"play:{MATCH}", dict(end=True, src=i.decode())); continue
             hurry = len(ms) - j > 20 and j % 3 > 0                    # behind: pass the state on without a prediction, so nothing is lost downstream
             if hurry: skip.inc()

@@ -26,7 +26,7 @@ export function Live({ wanted }: { wanted: string | null }) {
     const base = `${API.replace(/^http/, "ws")}/api/matches/${info.id}`;
     const open = () => {
       a = new WebSocket(`${base}/live`); b = new WebSocket(`${base}/picture`); b.binaryType = "arraybuffer";
-      a.onmessage = (e) => { const s = JSON.parse(e.data); if (s.waiting) return setNote("Waiting for the video."); if (s.end) return setNote("The video has ended."); setNote(""); setState(s); if (s.events.length) setLog((l) => [...s.events.filter((x: MatchEvent) => x.confidence >= 0.4).reverse(), ...l].slice(0, 7)); };
+      a.onmessage = (e) => { const s = JSON.parse(e.data); if (s.waiting) return setNote("Waiting for the video."); if (s.end) return setNote("The video has ended."); setNote(""); setState(s); setLog((l) => { const old = l.length && s.tick < l[0].tick ? [] : l, now = s.events.filter((x: MatchEvent) => x.confidence >= 0.4).reverse(); return now.length || old !== l ? [...now, ...old].slice(0, 7) : l; }); };
       b.onmessage = async (e) => { if (e.data.byteLength < 5) return; const t = new DataView(e.data).getUint32(0), p = await createImageBitmap(new Blob([e.data.slice(4)], { type: "image/jpeg" })), m = pics.current; m.set(t, p); for (const k of m.keys()) if (m.size > 30 || k > t) { m.get(k)?.close(); m.delete(k); } else break; };
       a.onclose = () => { if (!dead) { setNote("The live feed dropped. Reconnecting."); b.close(); retry = setTimeout(open, 1500); } };
     };

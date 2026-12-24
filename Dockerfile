@@ -17,6 +17,9 @@ COPY requirements-gpu.txt .
 # The graphics libraries are about 3 GB. Finished downloads stay in a build cache, so a dropped connection costs little.
 RUN --mount=type=cache,target=/root/.cache/pip pip install --cache-dir /root/.cache/pip --timeout 120 --retries 10 torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
 RUN --mount=type=cache,target=/root/.cache/pip pip install --cache-dir /root/.cache/pip --timeout 120 --retries 10 -r requirements-gpu.txt
+# RF-DETR, which finds people, downloads its weights on the first start (about 400 MB). They stay in the "models" volume.
+ENV RF_HOME=/models
+RUN mkdir -p /models && chown app /models
 COPY pitchstate pitchstate
 COPY services services
 USER app

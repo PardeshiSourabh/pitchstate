@@ -103,7 +103,7 @@ video ─▶ perceive ─▶ state ─▶ predict ─▶ api ─▶ viewer
 
 Each stage is its own process. Redis Streams carry messages between them.
 
-1. **Perceive** reads the video and finds people, the ball, body direction and shirt numbers. People come from RF-DETR; the ball, body direction and identity networks were trained for this project.
+1. **Perceive** reads the video and finds people, the ball, body direction and shirt numbers. It is the only stage that needs a graphics card. People come from RF-DETR; the ball, body direction and identity networks were trained for this project.
 2. **State** follows 22 named players and the ball through occlusions, then works out pressure, options and events. It answers 0.6 seconds late on purpose, because seeing a little of the future removes most mistakes.
 3. **Predict** asks the same question for every player: what would you do if the ball came to you now?
 4. **Record** saves everything as Parquet, and **api** streams it to the viewer.
@@ -118,11 +118,14 @@ If the graphics card falls behind, moments are skipped and marked as a gap, neve
 
 ## Run It
 
-You need Docker with the NVIDIA container toolkit, and a graphics card with 4 GB free.
+### One Recorded Minute, Without a Graphics Card
+
+You need Docker. The repository holds one minute of a match exactly as the first stage read it from the film: every person, body direction and ball sighting, but no picture. It also holds the network that predicts the next play.
 
 ```bash
-cp .env.example .env            # choose the match and the video folder
-docker compose up --build
+git clone https://github.com/PardeshiSourabh/pitchstate
+cd pitchstate
+docker compose --profile sample up --build
 ```
 
 | Page | Address |
@@ -131,13 +134,41 @@ docker compose up --build
 | API documentation | http://127.0.0.1:8100/docs |
 | Dashboards | http://127.0.0.1:3101 |
 
-A match is a folder in `matches/` with a line-up, a calibration and the video's location; `training/make_match.py` writes one from the dataset. Trained weights go in `weights/` and are not in the repository. The footage is not included: accept its terms at [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) and download it with your own account.
+The minute plays again and again until you stop it. The delay it shows leaves out the time it takes to read a film. After the first minute, `docker compose cp record:/app/out/sample saved` copies what was recorded into a folder named `saved`.
+
+Press Ctrl+C to stop. `docker compose --profile sample down --volumes` removes the containers and everything they saved.
+
+### From the Film, With an NVIDIA Card
+
+You need Docker with the NVIDIA container toolkit, and a graphics card with 4 GB free.
+
+1. Accept the terms of [SoccerTrack v2](https://huggingface.co/datasets/atomscott/soccertrack-v2) with your own Hugging Face account. Then download one clip of four minutes (291 MB):
+
+   ```bash
+   pip install huggingface_hub
+   hf auth login
+   hf download atomscott/soccertrack-v2 mot/clips/128057.mp4 --repo-type dataset --local-dir video
+   ```
+
+2. Put `ball.pt`, `direction.pt` and `identity.pt` from the [releases](https://github.com/PardeshiSourabh/pitchstate/releases) into `weights/`.
+3. Run `docker compose --profile video up --build`. The first start also downloads RF-DETR's weights (about 400 MB).
+
+The viewer now shows the film with every player outlined.
+
+A match is a folder in `matches/` with a line-up, a calibration and the place of its video. `training/make_match.py` writes one from the dataset, and `.env.example` shows how to choose another.
+
+### Tests
+
+They need Python 3.12 or newer, and no video or graphics card.
 
 ```bash
-python -m pytest                          # tests, no video or graphics card needed
-python eval/live_run.py MATCH 2700        # a full half at true speed, every delay timed
-python eval/live_run.py MATCH 240 --break # kill and restart every stage during a match
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest
 ```
+
+The live speed above was measured with `eval/live_run.py`, which plays a match at true speed and times every update. With `--break` it also kills and restarts every stage.
 
 `infra/` holds Terraform modules for one private machine with a graphics card on Google Cloud. They pass validation and have not been applied.
 
