@@ -7,8 +7,8 @@ from pitchstate.predict import PLAYS, PlayNet, load, play_inputs, save
 from pitchstate.schema import to_state
 
 def test_prediction_for_every_player(cal, lineup, tmp_path):
-    s = play(cal, lineup, 30, ball=lambda t: (0.0, 5.0))[1][-1]; s["attack"] = [1, -1]; torch.manual_seed(0); save([PlayNet(range(len(NAMES)))], tmp_path / "p.pt"); net = load(tmp_path / "p.pt")[0]; X, g, h = play_inputs(s, np.array([p["gk"] for p in lineup]))
-    with torch.inference_mode(): a, to, q = net(X, g, h)
+    s = play(cal, lineup, 30, ball=lambda t: (0.0, 5.0))[1][-1]; s["attack"] = [1, -1]; torch.manual_seed(0); save([PlayNet(range(len(NAMES)))], tmp_path / "p.pt"); net = load(tmp_path / "p.pt")[0]; X, g = play_inputs(s, np.array([p["gk"] for p in lineup]))
+    with torch.inference_mode(): a, to, q = net(X, g)
     p = to.softmax(1).numpy(); assert a.shape == (22, len(PLAYS)); t = s["team"]; assert all(p[i, t != t[i]].max() < 1e-6 and p[i, i] < 1e-6 for i in range(22))
 def test_teams_are_treated_alike():
     """The same situation turned round for the other team must look the same to the model."""

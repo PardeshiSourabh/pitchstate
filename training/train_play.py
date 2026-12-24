@@ -8,22 +8,22 @@ def allowed(files, tests=False):
     return [f for f in files if tests or not any(str(m) in f.split("/")[-1] for m in TE)]
 def load(files, tests=False):
     Z = [np.load(f) for f in allowed(files, tests)]; X, G, who, q, mh = (np.concatenate([z[k] for z in Z]) for k in ("X", "G", "who", "q", "mh")); rec = np.array([np.flatnonzero(w == r)[0] if r >= 0 and (w == r).any() else -1 for w, r in zip(who, q[:, 3])])
-    return dict(X=torch.tensor(X, dtype=torch.float32).cuda(), g=torch.tensor(G).cuda(), y=torch.tensor(q[:, 2]).long().cuda(), to=torch.tensor(rec).long().cuda(), quick=torch.tensor(q[:, 4]).float().cuda(), has=torch.tensor(q[:, 5] > 0).float().cuda(), kind=q[:, 5], m=mh[:, 0], h=mh[:, 1], spell=q[:, 6], frame=q[:, 0], q=q)
+    return dict(X=torch.tensor(X, dtype=torch.float32).cuda(), g=torch.tensor(G).cuda(), y=torch.tensor(q[:, 2]).long().cuda(), to=torch.tensor(rec).long().cuda(), quick=torch.tensor(q[:, 4]).float().cuda(), kind=q[:, 5], m=mh[:, 0], h=mh[:, 1], spell=q[:, 6], frame=q[:, 0], q=q)
 def sub(D, i): i = np.flatnonzero(i) if i.dtype == bool else i; t = torch.as_tensor(i).cuda(); return {k: v[t] if torch.is_tensor(v) else v[i] for k, v in D.items()}
 def train(D, feats, epochs=14, seed=0, net=None, lr=1.2e-3, bs=256):
-    torch.manual_seed(seed); net = net or PlayNet([NAMES.index(f) for f in feats]).cuda(); opt = torch.optim.AdamW(net.parameters(), lr, weight_decay=.05); n = len(D["y"]); S = epochs * (n // bs); sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=S + 1); w = torch.ones(len(PLAYS), device="cuda"); net.train()
+    torch.manual_seed(seed); on = D["X"].device; net = net or PlayNet([NAMES.index(f) for f in feats]).to(on); opt = torch.optim.AdamW(net.parameters(), lr, weight_decay=.05); n = len(D["y"]); S = epochs * (n // bs); sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=S + 1); w = torch.ones(len(PLAYS), device=on); net.train()
     for _ in range(epochs):
-        for b in torch.randperm(n, device="cuda")[: n // bs * bs].split(bs):
+        for b in torch.randperm(n, device=on)[: n // bs * bs].split(bs):
             X, g = D["X"][b], D["g"][b]
             if torch.rand(1) < .5: X, g = mirror(X, g)
-            a, to, qk = net(X, g, D["has"][b]); t = D["to"][b]; ok = t >= 0; ps = D["y"][b] < 4; loss = F.cross_entropy(a, D["y"][b], w, label_smoothing=.03) + (F.cross_entropy(to[ok], t[ok]) * .7 if ok.any() else 0) + .3 * F.binary_cross_entropy_with_logits(qk[ps], D["quick"][b][ps])
+            a, to, qk = net(X, g); t = D["to"][b]; ok = t >= 0; ps = D["y"][b] < 4; loss = F.cross_entropy(a, D["y"][b], w, label_smoothing=.03) + (F.cross_entropy(to[ok], t[ok]) * .7 if ok.any() else 0) + .3 * F.binary_cross_entropy_with_logits(qk[ps], D["quick"][b][ps])
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step(); sch.step()
     return net.eval()
 @torch.inference_mode()
 def predict(nets, D):
     P, T = 0, 0
     for net in nets:
-        o = [net(D["X"][i:i + 2048], D["g"][i:i + 2048], D["has"][i:i + 2048]) for i in range(0, len(D["y"]), 2048)]; P = P + torch.cat([a.softmax(1) for a, _, _ in o]); T = T + torch.cat([t.softmax(1) for _, t, _ in o])
+        o = [net(D["X"][i:i + 2048], D["g"][i:i + 2048]) for i in range(0, len(D["y"]), 2048)]; P = P + torch.cat([a.softmax(1) for a, _, _ in o]); T = T + torch.cat([t.softmax(1) for _, t, _ in o])
     return P / len(nets), T / len(nets)
 def baselines(D):
     """Nearest teammate with an open lane, and the most common play for each part of the pitch."""

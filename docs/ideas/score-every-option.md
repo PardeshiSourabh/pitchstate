@@ -29,15 +29,15 @@ The labels never say who a failed pass was meant for, only which of 18 zones of 
 
 Both checks use labelled positions from eight matches, 0.6 seconds before the question. Each match was judged by what was learned from the other seven.
 
-**Could a readable score replace the network? No.** The same 13,094 questions for both:
+**Could a readable score replace the network? No.** The same 13,094 questions for both. Neither is told whether the ball is still on its way or just arriving, because a live system cannot know that:
 
 | Who Gets the Ball | Right Receiver | Right One in the Top Three |
 |---|---|---|
 | Nearest open teammate | 24.0% | 63.9% |
-| A readable score with 81 numbers for each teammate | 43.8% | 77.2% |
-| The network, with the design of the one that ships | 47.0% | 80.0% |
+| A readable score with 43 numbers for each teammate | 43.3% | 77.1% |
+| The network, with the design of the one that ships | 45.2% | 78.5% |
 
-The network wins by 3.2 points (2.1 to 4.3), in all eight matches. Giving it the readable numbers on top changes nothing, and neither does telling it who the ball came from. So it keeps this column. Both were also told whether the ball was still on its way or just arriving, which a live system cannot know. Both have to lose that, and the comparison has to be run again. The readable numbers are there for people. They do not explain the network's score, but they show when it is odd. Time and room say most: without them, the readable score finds the receiver 9 points less often.
+The network wins by 1.9 points (1.0 to 2.8), in 7 of 8 matches. The page works on film, and there it wins by 2.6 (0.9 to 4.3), in 6 of 8, on 3,590 questions. On the same 3,590 from labels it wins by 3.2 (1.7 to 4.6). Its surprise is lower in all eight matches each time. So it keeps this column. Its lead comes from the questions one second before the ball arrives and while the player keeps it. Just as the ball arrives, the two are right equally often. Giving it the readable numbers on top changed nothing when it was tried, and neither did telling it who the ball came from. Those numbers are there for people. They do not explain the network's score, but they show when it is odd. Time and room say most: without them, the readable score finds the receiver 9 points less often.
 
 **Can the options tell whether a pass arrives? Yes.** On 7,793 passes in open play, of which 84% arrive:
 

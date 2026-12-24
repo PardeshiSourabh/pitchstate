@@ -53,6 +53,8 @@ Each match is predicted by models that never saw it, on the 9,559 questions from
 | Plus body direction | 47.5% | 46.6% | 80.2% |
 | Positions and speed from the dataset's labels | 49.8% | 47.1% | 80.4% |
 
+The table is from before two faults were mended ([list](capture.md#faults-in-the-prediction-so-far)), and the two test matches are among the ten. It will be measured again with the next weights. One of the faults told the networks something the live system cannot know yet. Taught without it, they do as well on the other eight matches: 47.6% for the play and 46.2% for the receiver, against 47.5% and 46.0% on the same 7,726 questions.
+
 ## Known Bottlenecks
 
 ### Prediction, the Main One

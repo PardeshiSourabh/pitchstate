@@ -89,6 +89,8 @@ Each of ten matches was predicted by models that never saw it. Every question is
 - **Prediction from live video works.** It beats the simple rule by 16 points on the play and 21 on the receiver, and comes within 2 points of using the dataset's own positions.
 - **The new fields did not help.** From positions and speed to all the new fields, the change is −0.3 points on the play (95% range −0.9 to +0.3) and +0.4 on the receiver (−0.9 to +1.7).
 
+The table is from before two faults were mended ([list](docs/capture.md#faults-in-the-prediction-so-far)), and the two test matches are among the ten. It will be measured again with the next weights. One of the faults told the networks something the live system cannot know yet. Taught without it, they do as well on the other eight matches: 47.6% for the play and 46.2% for the receiver, against 47.5% and 46.0% on the same 7,726 questions.
+
 Pressure and options are worked out from positions, so the network may already find them by itself. Body direction is new information, but it is unknown or unsure for many standing players, which may hide a small effect. The model that ships uses positions and speed only.
 
 ## How It Works

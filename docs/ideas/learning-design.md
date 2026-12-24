@@ -40,11 +40,11 @@ So a profile is never a fixed rating. It is a number, how sure that number is, a
 
 Brackets hold the 95% range. Everything in one match is related, and the questions before and at arrival share an answer, so whole matches are the unit: one is left out at a time, and the range is widened for having only eight. Ranges published earlier the same day were about a quarter narrower. In a simulation they held the truth 86 to 89% of the time instead of 95%.
 
-"The network" in these checks has the design of the one that ships and was taught again without the match it is judged on. It was also given pressure and passing lanes, which the one that ships is not. An earlier comparison found next to no difference (receiver right in 46.4 against 46.2% from video).
+"The network" in these checks has the design of the one that ships and was taught again without the match it is judged on. Except in the comparison with the readable score, it was also given pressure and passing lanes, which the one that ships is not. An earlier comparison found next to no difference (receiver right in 46.4 against 46.2% from video).
 
 | Question | Answer |
 |---|---|
-| Is the network a good judge of who gets the ball? | **Yes.** It beats a readable score by 3.2 points (2.1 to 4.3) |
+| Is the network a good judge of who gets the ball? | **Yes.** On video it beats a readable score by 2.6 points (0.9 to 4.3), and by 3.2 on the same questions from labels (1.7 to 4.6) |
 | Can it be told whether a pass will arrive? | **Yes,** and nothing answers it today. The options take 8.7% off the surprise |
 | Do players in the same position differ by more than chance? | **Yes,** in all six habits tried |
 | Does a player's own history help the guess? | **A little.** 0.9% less surprise about who gets the ball while they keep it (0.4 to 1.4%), 1.2% about whether it arrives (0.0 to 2.5%). Another player's history does not help |
@@ -68,6 +68,7 @@ Brackets hold the 95% range. Everything in one match is related, and the questio
 ## Rules for All Five
 
 - Compare with the simplest thing that could work, on matches the method never saw, and with the network that ships on the same questions. Two ideas here looked good until that was done.
-- Use only what was known when the live system would have to answer. The checks of the network broke this rule in one place: as the ball arrives it was told that the player already has it. They have to be run again without that.
+- Use only what was known when the live system would have to answer. The checks of the network broke this rule in one place: as the ball arrives it was told that the player already has it. Networks are no longer told that. The comparison with the readable score has been run again. The shorter wait, and what a player's own history and the state of play add on top of the network, have not yet.
+- Compare video with labels only on exactly the same questions.
 - Count matches, not questions. A gain that holds in half of the matches is not a gain.
 - 128057 and 132831 helped choose the model that ships, so a final result needs matches nobody has used.
