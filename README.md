@@ -4,7 +4,7 @@ Pitchstate watches a football match on video and writes down, ten times a second
 
 Public football datasets mostly stop at positions and events. Pitchstate makes the missing fields from ordinary video, live, and marks every value as **measured**, **estimated** or **unknown**, with a confidence that has been compared with labels.
 
-The project began with a belief: that body direction, pressure and open lanes are what next-play models lack. Tested on 9,559 real decisions, **they added nothing** beyond position and speed. That result is below, along with what does work.
+The project began with a belief: that body direction, pressure and open lanes are what next-play models lack. Tested on 8,017 real decisions, **they added nothing** beyond position and speed. That result is below, along with what does work.
 
 ## What It Records
 
@@ -76,20 +76,20 @@ Values given at least 90% confidence, on the full unseen half (first match) and 
 
 ### Next Play
 
-Each of ten matches was predicted by models that never saw it. Every question is asked 0.6 seconds early.
+Each of eight matches was predicted by four networks that never saw it. Every question is asked 0.6 seconds early, 8,017 of them in all. The receiver columns count the 3,696 whose receiver both the video and the labels can place.
 
 | What the model is told | Right play | Right receiver | Receiver in top three |
 |---|---|---|---|
-| Rule: the most common play, to the nearest open teammate | 32.0% | 25.7% | 67.7% |
-| Positions and speed, from video | **47.8%** | **46.2%** | **80.3%** |
-| The same, plus pressure and options | 47.7% | 46.4% | 80.5% |
-| The same, plus body direction | 47.5% | 46.6% | 80.2% |
-| Positions and speed from the dataset's labels | 49.8% | 47.1% | 80.4% |
+| Rule: the most common play, to the nearest open teammate | 32.9% | 24.7% | 67.1% |
+| Positions and speed, from video | **47.6%** | **45.5%** | **80.2%** |
+| The same, plus pressure and options | 47.2% | 46.4% | 80.5% |
+| The same, plus body direction | 46.9% | 46.5% | 80.6% |
+| Positions and speed from the dataset's labels | 49.4% | 46.2% | 79.8% |
 
-- **Prediction from live video works.** It beats the simple rule by 16 points on the play and 21 on the receiver, and comes within 2 points of using the dataset's own positions.
-- **The new fields did not help.** From positions and speed to all the new fields, the change is −0.3 points on the play (95% range −0.9 to +0.3) and +0.4 on the receiver (−0.9 to +1.7).
+- **Prediction from live video works.** It beats the simple rule by 15 points on the play and 21 on the receiver, and comes within 2 points of using the dataset's own positions.
+- **The new fields did not help.** Told all of them, the networks get the play right 0.7 points less often (95% range −0.9 to −0.4). They get the receiver right 1.1 points more often, but that may be chance (−0.1 to +2.3). Play and receiver taken together come out the same.
 
-The table is from before two faults were mended ([list](docs/capture.md#faults-in-the-prediction-so-far)), and the two test matches are among the ten. It will be measured again with the next weights. One of the faults told the networks something the live system cannot know yet. Taught without it, they do as well on the other eight matches: 47.6% for the play and 46.2% for the receiver, against 47.5% and 46.0% on the same 7,726 questions.
+The two test matches are not in the table. What was wrong with earlier versions of it is listed in [Faults in the Prediction So Far](docs/capture.md#faults-in-the-prediction-so-far).
 
 Pressure and options are worked out from positions, so the network may already find them by itself. Body direction is new information, but it is unknown or unsure for many standing players, which may hide a small effect. The model that ships uses positions and speed only.
 

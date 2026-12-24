@@ -43,26 +43,26 @@ SoccerTrack v2: ten full university matches, 25 frames a second, CC BY 4.0. Play
 
 ## Results So Far
 
-Each match is predicted by models that never saw it, on the 9,559 questions from video.
+Each of the eight matches that are not test matches is predicted by four networks that never saw it. Together they hold 8,017 questions from video. The receiver columns count the 3,696 whose receiver both the video and the labels can place.
 
 | What the model is told | Right play | Right receiver | Receiver in top three |
 |---|---|---|---|
-| Most common play, nearest open teammate | 32.0% | 25.7% | 67.7% |
-| Positions and speed, from video | 47.8% | 46.2% | 80.3% |
-| Plus pressure and passing lanes | 47.7% | 46.4% | 80.5% |
-| Plus body direction | 47.5% | 46.6% | 80.2% |
-| Positions and speed from the dataset's labels | 49.8% | 47.1% | 80.4% |
+| Most common play, nearest open teammate | 32.9% | 24.7% | 67.1% |
+| Positions and speed, from video | 47.6% | 45.5% | 80.2% |
+| Plus pressure and passing lanes | 47.2% | 46.4% | 80.5% |
+| Plus body direction | 46.9% | 46.5% | 80.6% |
+| Positions and speed from the dataset's labels | 49.4% | 46.2% | 79.8% |
 
-The table is from before two faults were mended ([list](capture.md#faults-in-the-prediction-so-far)), and the two test matches are among the ten. It will be measured again with the next weights. One of the faults told the networks something the live system cannot know yet. Taught without it, they do as well on the other eight matches: 47.6% for the play and 46.2% for the receiver, against 47.5% and 46.0% on the same 7,726 questions.
+Measured on 2026-12-24 with the networks taught as the ones that ship: ten rounds on labelled questions, then five on film.
 
 ## Known Bottlenecks
 
 ### Prediction, the Main One
 
 1. **The model sees one frozen moment.** It has positions and speeds, and no memory of how the attack built up, what the player did before, the score, or who the player is. For the receiver, plain versions of all four have been tried on top of it since: only the player's own history added anything, and not much ([proposals](ideas/learning-design.md)).
-2. **Derived features did not help.** Pressure and passing lanes are calculated from positions the model already has. Three added groups changed the play score by −0.3 points (95% range −0.9 to +0.3).
+2. **Derived features did not help.** Pressure and passing lanes are calculated from positions the model already has. With them and body direction the network gets the play right 0.7 points less often (95% range −0.9 to −0.4) and the receiver 1.1 points more often, which may be chance (−0.1 to +2.3).
 3. **Body direction has not had a fair test.** It is read well for runners (within 30° for 96% of confident readings), but for them it mostly repeats their movement. For standing players, where it should matter, the reading is least certain and has not been scored against enough hand labels.
-4. **Better positions are not the answer alone.** The dataset's own positions raise the play score by only 2 points.
+4. **Better positions are not the answer alone.** The dataset's own positions raise the play score by only 1.8 points.
 5. **The ceiling is unknown.** Two good players may choose differently in the same situation, so some of the error cannot be removed. How much is not measured.
 6. **The seven plays are coarse and lopsided,** and "keep" depends on a two-second rule. Some misses may be label definitions rather than bad predictions.
 7. **Few matches.** Ten matches limit anything about individual players, and most players appear in only one.

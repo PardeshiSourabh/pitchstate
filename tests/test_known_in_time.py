@@ -3,7 +3,7 @@ import json, os
 import numpy as np, pytest, torch
 import eval.events, training.play_inputs as pi
 from pitchstate.features import BASE, NAMES, SHIFT
-from pitchstate.predict import OldPlayNet, PlayNet, load, save
+from pitchstate.predict import PlayNet
 from pitchstate.track import DT, LAG
 from training.train_play import load as questions, predict, train
 Q = np.array([(75, 3, 4, -1, 0, 0, 0, 0), (100, 3, 0, 5, 0, 1, 0, 0), (125, 3, 0, 5, 0, 2, 0, 0), (150, 3, 0, 5, 0, 2, 0, 0), (185, 5, 4, -1, 0, 0, 1, 0), (210, 5, 4, -1, 0, 1, 1, 0), (235, 5, 0, 3, 0, 2, 1, 0), (260, 5, 0, 3, 0, 2, 1, 0)])          # frame, player, play, to whom, quick, kind (1 s before, as it arrives, while keeping), spell, failed
@@ -36,9 +36,3 @@ def test_networks_are_taught_from_places_only(monkeypatch, tmp_path):
 def test_inputs_are_no_newer_than_the_live_answer():
     """The live system describes a moment LAG ticks after it. A state that is newer than that already holds what comes next."""
     assert SHIFT / 25 >= LAG * DT - 1e-9
-
-# HAS-BALL SHIM: delete from here to the end, and OldPlayNet above, once new weights are taught. See pitchstate/predict.py.
-def test_only_todays_weights_get_the_flag(tmp_path):
-    for kind, width in ((PlayNet, 9), (OldPlayNet, 10)): save([kind(range(14))], tmp_path / "p.pt"); net = load(tmp_path / "p.pt")[0]; assert type(net) is kind and net.g[0].in_features == width
-@pytest.mark.skipif(not os.path.exists("weights/play.pt"), reason="no weights here")
-def test_the_shim_is_still_needed(): assert isinstance(load("weights/play.pt")[0], OldPlayNet), "new weights are here: delete everything marked HAS-BALL SHIM"
