@@ -19,3 +19,13 @@ def test_dataset_round_trip(cal, lineup, tmp_path):
 def test_api_refuses_odd_names(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient; import services.api as api
     monkeypatch.setattr(api, "DIR", str(tmp_path)); c = TestClient(api.app); assert c.get("/api/matches").json() == [] and c.get("/api/matches/..%2Fetc").status_code == 404 and c.get("/api/matches/none").status_code == 404 and "pitchstate" in c.get("/metrics").text
+def test_the_latest_state_comes_with_its_prediction(cal, lineup, tmp_path, monkeypatch):
+    """A prediction follows its state by a moment. Asked in between, the answer is the newest state that already has one."""
+    from fastapi.testclient import TestClient; import services.api as api; from pitchstate.bus import pack
+    (tmp_path / "m").mkdir(); (tmp_path / "m/match.json").write_text(json.dumps(dict(lineup=lineup))); monkeypatch.setattr(api, "DIR", str(tmp_path)); monkeypatch.setenv("MATCH_DIR", str(tmp_path)); S = play(cal, lineup, 30, ball=lambda t: (0.0, 5.0))[1][-3:]
+    P = [dict(tick=s["tick"], src="0-1", ids=s["id"], play=np.full((22, len(PLAYS)), 1 / len(PLAYS), np.float32), to=np.full((22, 22), 1 / 22, np.float32), quick=np.zeros(22, np.float32)) for s in S]; Q = {}
+    class Redis:
+        async def xrevrange(s, stream, count): return [(b"%d-0" % i, {b"d": pack(m)}) for i, m in enumerate(Q[stream])][::-1][:count]
+    monkeypatch.setattr(api.app.state, "r", Redis(), raising=False); ask = lambda: TestClient(api.app).get("/api/matches/m/state").json()
+    Q |= {"state:m": S, "play:m": P[:2]}; a = ask(); assert a["tick"] == S[1]["tick"] and all(p["next_play"] for p in a["players"])
+    Q["play:m"] = P; assert ask()["tick"] == S[2]["tick"]; Q["play:m"] = []; a = ask(); assert a["tick"] == S[2]["tick"] and not any(p["next_play"] for p in a["players"])

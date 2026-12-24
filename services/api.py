@@ -34,7 +34,7 @@ async def state(m: str):
     """The latest state, with each player's predicted next play."""
     c = lineup(m); s = [x for _, x in await last(f"state:{m}", 3) if "tick" in x]
     if not s: raise HTTPException(503, "No live state yet")
-    p = {x["tick"]: x for _, x in await last(f"play:{m}", 10) if "tick" in x}; return to_state(s[0], c["lineup"], p.get(s[0]["tick"]))
+    p = {x["tick"]: x for _, x in await last(f"play:{m}", 10) if "tick" in x}; s = next((x for x in s if x["tick"] in p), s[0]); return to_state(s, c["lineup"], p.get(s["tick"]))        # a prediction comes a moment after its state
 @app.websocket("/api/matches/{m}/live")
 async def live(ws: WebSocket, m: str):
     """One JSON message per tick. A slow client is skipped forward rather than allowed to fall behind."""
